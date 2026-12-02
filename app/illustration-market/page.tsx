@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import observatory from "@/public/brand/routeforge-observatory.webp";
+import creationOfAdam from "@/public/brand/routeforge-creation-of-adam.webp";
 import RouteForgeDemo from "./RouteForgeDemo";
 import styles from "./routeforge.module.css";
 
@@ -11,6 +11,8 @@ export const metadata: Metadata = {
     "RouteForge is building tools for illustrators and studios to define artwork permissions, document provenance, and track creator compensation.",
 };
 
+const reproductionSource =
+  "https://commons.wikimedia.org/wiki/File:Creation_of_Adam,_Michelangelo_(1475%E2%80%931564),_circa_1511.jpg";
 const artworkSizes = "(max-width: 760px) calc(100vw - 40px), 480px";
 
 export default function IllustrationMarketPage() {
@@ -36,21 +38,22 @@ export default function IllustrationMarketPage() {
           </div>
           <figure className={styles.artwork}>
             <Image
-              src={observatory}
-              alt="Illustrated observatory on a rocky headland overlooking a dark teal sea"
+              src={creationOfAdam}
+              alt="The Creation of Adam by Michelangelo, showing Adam and God reaching toward each other"
               sizes={artworkSizes}
               preload
             />
             <figcaption className={styles.artworkCaption}>
               <div>
-                <span className={styles.captionLabel}>Sample artwork</span>
-                <strong>Coastal Observatory</strong>
-                <span>AI-generated for RouteForge</span>
+                <span className={styles.captionLabel}>Public-domain artwork</span>
+                <strong>The Creation of Adam</strong>
+                <span>Michelangelo, c. 1511 · Sistine Chapel</span>
+                <a href={reproductionSource}>Wikimedia Commons</a>
               </div>
               <div>
-                <span className={styles.captionLabel}>Example permission</span>
+                <span className={styles.captionLabel}>Example license</span>
                 <strong>One short film teaser</strong>
-                <span>Image reference only</span>
+                <span>New illustration only</span>
               </div>
             </figcaption>
           </figure>
@@ -60,35 +63,36 @@ export default function IllustrationMarketPage() {
           <div className={styles.sectionIntro}>
             <h2 id="routeforge-workflow">From source artwork to screen</h2>
             <p>
-              This example follows one illustration from the permission a creator
-              grants to the output a studio ships.
+              A studio references Michelangelo’s fresco and commissions a new
+              illustration. The example license covers the commissioned work.
             </p>
           </div>
           <ol className={styles.workflow} role="list">
             <li>
-              <div className={styles.workflowVisual}>
-                <Image src={observatory} alt="" sizes={artworkSizes} />
+              <div className={`${styles.workflowVisual} ${styles.sourceVisual}`}>
+                <Image src={creationOfAdam} alt="" sizes={artworkSizes} />
               </div>
               <h3>Source artwork</h3>
-              <p>The creator identifies the illustration a studio can request to use.</p>
+              <p>The studio records the fresco as a public-domain reference.</p>
             </li>
             <li>
               <div className={`${styles.workflowVisual} ${styles.permissionVisual}`} aria-hidden="true">
                 <div className={styles.permissionRecord}>
+                  <span>Licensed work</span><strong>New illustration</strong>
                   <span>Permitted use</span><strong>Teaser reference</strong>
                   <span>Training</span><strong>Excluded</strong>
                 </div>
               </div>
               <h3>Approved use</h3>
-              <p>The creator approves its use as a visual reference for one teaser.</p>
+              <p>The illustrator licenses the new work as an AI image reference for one teaser.</p>
             </li>
             <li>
               <div className={`${styles.workflowVisual} ${styles.outputVisual}`}>
-                <Image src={observatory} alt="" sizes={artworkSizes} />
-                <span aria-hidden="true">Teaser preview</span>
+                <Image src={creationOfAdam} alt="" sizes={artworkSizes} />
+                <span aria-hidden="true">Teaser mockup</span>
               </div>
               <h3>Production output</h3>
-              <p>The studio links the teaser back to the artwork, approval, and creator payment.</p>
+              <p>The studio links the teaser to the new illustration, its license, and the illustrator’s payment.</p>
             </li>
           </ol>
         </section>

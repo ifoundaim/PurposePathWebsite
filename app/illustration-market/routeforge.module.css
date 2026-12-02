@@ -45,8 +45,6 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 8 / 5;
-  object-fit: cover;
 }
 
 .artworkCaption {
@@ -66,6 +64,12 @@
 
 .artworkCaption > div + div {
   border-left: 1px solid var(--border);
+}
+
+.artworkCaption a {
+  justify-self: start;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .captionLabel {
@@ -120,6 +124,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.sourceVisual {
+  background: var(--bg-alt);
+}
+
+.sourceVisual img {
+  object-fit: contain;
 }
 
 .permissionVisual {

@@ -64,11 +64,15 @@ test.describe("PurposePath site", () => {
     const hero = page.getByRole("main").locator("header");
     const pilotLink = hero.getByRole("link", { name: "Explore the studio pilot" });
     const waitlistLink = hero.getByRole("link", { name: "Join the waitlist" });
-    const artwork = hero.getByRole("img", { name: /illustrated observatory/i });
+    const artwork = hero.getByRole("img", { name: /the creation of adam by michelangelo/i });
 
     await expect(pilotLink).toBeInViewport();
     await expect(waitlistLink).toBeInViewport();
     await expect(artwork).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Wikimedia Commons" })).toHaveAttribute(
+      "href",
+      /commons\.wikimedia\.org\/wiki\/File:Creation_of_Adam/,
+    );
     const artworkTop = (await artwork.boundingBox())!.y;
 
     for (const link of [pilotLink, waitlistLink]) {
