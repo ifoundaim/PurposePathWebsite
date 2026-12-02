@@ -77,26 +77,25 @@ export default function StudioPilotPage() {
 
         <section className="pilot-evidence" aria-labelledby="pilot-evidence-heading">
           <div>
-            <p className="pilot-kicker">Sample evidence packet</p>
+            <p className="pilot-kicker">Hypothetical evidence packet</p>
             <h2 id="pilot-evidence-heading">What the studio takes away</h2>
             <p>
-              One record identifies the public-domain reference and ties the
-              commissioned illustration to its license, the deliverable,
-              and the illustrator’s credit and payment.
+              Imagine Michelangelo licensing his fresco to a studio. The evidence
+              packet records his terms, the finished teaser, and his credit and payment.
             </p>
           </div>
           <dl>
             <div>
-              <dt>Public-domain reference</dt>
-              <dd>Michelangelo’s The Creation of Adam</dd>
+              <dt>Licensor</dt>
+              <dd>Michelangelo</dd>
             </div>
             <div>
               <dt>Licensed work</dt>
-              <dd>New illustration based on the fresco</dd>
+              <dd><em>The Creation of Adam</em></dd>
             </div>
             <div>
               <dt>Permission</dt>
-              <dd>AI image reference for one teaser</dd>
+              <dd>AI image reference for one teaser. Model training excluded.</dd>
             </div>
             <div>
               <dt>Output</dt>
@@ -104,7 +103,7 @@ export default function StudioPilotPage() {
             </div>
             <div>
               <dt>Creator credit and fee</dt>
-              <dd>Commissioned illustrator’s credit and payment receipt</dd>
+              <dd>Michelangelo’s credit and license payment receipt</dd>
             </div>
           </dl>
         </section>

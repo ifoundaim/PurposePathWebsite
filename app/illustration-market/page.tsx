@@ -51,9 +51,8 @@ export default function IllustrationMarketPage() {
                 <a href={reproductionSource}>Wikimedia Commons</a>
               </div>
               <div>
-                <span className={styles.captionLabel}>Example license</span>
-                <strong>One short film teaser</strong>
-                <span>New illustration only</span>
+                <span className={styles.captionLabel}>Hypothetical offer</span>
+                <q>Use my fresco as an AI reference for one short film teaser.</q>
               </div>
             </figcaption>
           </figure>
@@ -63,8 +62,8 @@ export default function IllustrationMarketPage() {
           <div className={styles.sectionIntro}>
             <h2 id="routeforge-workflow">From source artwork to screen</h2>
             <p>
-              A studio references Michelangelo’s fresco and commissions a new
-              illustration. The example license covers the commissioned work.
+              Imagine Michelangelo listing <em>The Creation of Adam</em> on
+              RouteForge and setting the terms for how a studio can use it.
             </p>
           </div>
           <ol className={styles.workflow} role="list">
@@ -73,18 +72,21 @@ export default function IllustrationMarketPage() {
                 <Image src={creationOfAdam} alt="" sizes={artworkSizes} />
               </div>
               <h3>Source artwork</h3>
-              <p>The studio records the fresco as a public-domain reference.</p>
+              <p>Michelangelo offers his original fresco for licensing.</p>
             </li>
             <li>
               <div className={`${styles.workflowVisual} ${styles.permissionVisual}`} aria-hidden="true">
                 <div className={styles.permissionRecord}>
-                  <span>Licensed work</span><strong>New illustration</strong>
+                  <span>Licensor</span><strong>Michelangelo</strong>
                   <span>Permitted use</span><strong>Teaser reference</strong>
                   <span>Training</span><strong>Excluded</strong>
                 </div>
               </div>
               <h3>Approved use</h3>
-              <p>The illustrator licenses the new work as an AI image reference for one teaser.</p>
+              <p>
+                Michelangelo grants the studio a license to use his fresco as an
+                AI image reference for one teaser. Model training is excluded.
+              </p>
             </li>
             <li>
               <div className={`${styles.workflowVisual} ${styles.outputVisual}`}>
@@ -92,7 +94,10 @@ export default function IllustrationMarketPage() {
                 <span aria-hidden="true">Teaser mockup</span>
               </div>
               <h3>Production output</h3>
-              <p>The studio links the teaser to the new illustration, its license, and the illustrator’s payment.</p>
+              <p>
+                The studio links the finished teaser to the fresco and its license,
+                credits Michelangelo, and records his payment.
+              </p>
             </li>
           </ol>
         </section>
