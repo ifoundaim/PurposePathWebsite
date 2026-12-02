@@ -1,0 +1,260 @@
+.hero:global(.pilot-hero) {
+  margin-top: 0;
+}
+
+.hero :global(.pilot-kicker) {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+}
+
+.hero:global(.pilot-hero) h1 {
+  font-size: clamp(2.5rem, 4.65vw, 4.125rem);
+  line-height: 1.04;
+}
+
+.hero :global(.pilot-hero-copy) > p:not(:global(.pilot-kicker)) {
+  max-width: 38ch;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.secondaryLink:hover {
+  color: #6d5b37;
+}
+
+.artwork {
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+}
+
+.artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.artworkCaption {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--border);
+}
+
+.artworkCaption > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px clamp(10px, 2vw, 20px);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.artworkCaption > div + div {
+  border-left: 1px solid var(--border);
+}
+
+.artworkCaption a {
+  justify-self: start;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.captionLabel {
+  color: #6d5b37;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section {
+  margin-top: clamp(42px, 7vw, 88px);
+  padding-top: clamp(24px, 4vw, 44px);
+  border-top: 1px solid var(--gold-deep);
+}
+
+.sectionIntro {
+  max-width: 60ch;
+}
+
+.sectionIntro p {
+  max-width: 48ch;
+}
+
+.sectionIntro h2,
+.audiences h2 {
+  margin-bottom: 8px;
+  font: 500 clamp(1.75rem, 3vw, 2.6rem) / 1.12 Georgia, serif;
+}
+
+.workflow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 36px);
+  margin-top: 24px;
+  list-style: none;
+}
+
+.workflow h3 {
+  margin: 14px 0 4px;
+  font-size: 1rem;
+}
+
+.workflowVisual {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.workflowVisual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sourceVisual {
+  background: var(--bg-alt);
+}
+
+.sourceVisual img {
+  object-fit: contain;
+}
+
+.permissionVisual {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: var(--bg-alt);
+}
+
+.permissionRecord {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 5px 12px;
+  padding: 12px;
+  border: 1px solid var(--gold-deep);
+  background: var(--bg);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.outputVisual {
+  position: relative;
+  display: grid;
+  align-items: center;
+  background: var(--ink-deep);
+}
+
+.outputVisual img {
+  height: 79%;
+  object-position: center 65%;
+}
+
+.outputVisual span {
+  position: absolute;
+  bottom: 10%;
+  left: 0;
+  padding: 4px 12px;
+  background: var(--ink-deep);
+  color: var(--bg);
+  font-size: 0.75rem;
+}
+
+.audiences {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px clamp(24px, 5vw, 60px);
+  margin-top: clamp(36px, 6vw, 70px);
+  padding: clamp(20px, 4vw, 36px);
+  border-left: 3px solid var(--gold-deep);
+  background: var(--bg-alt);
+}
+
+.audiences ul {
+  max-width: 45ch;
+  padding-left: 1.2em;
+}
+
+.audiences li + li {
+  margin-top: 6px;
+}
+
+.demo {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: center;
+  gap: 24px 48px;
+}
+
+.player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  background: var(--ink-deep);
+}
+
+.poster,
+.player iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.poster {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--bg-alt);
+  font: inherit;
+  cursor: pointer;
+}
+
+.poster[hidden] {
+  display: none;
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.poster > span {
+  padding: 10px;
+  background: rgba(14, 15, 17, 0.94);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.poster:hover > span {
+  background: var(--ink-deep);
+  color: var(--gold-light);
+}
+
+@media (max-width: 760px) {
+  .workflow,
+  .audiences,
+  .demo {
+    grid-template-columns: 1fr;
+  }
+
+  .workflow {
+    gap: 24px;
+  }
+}

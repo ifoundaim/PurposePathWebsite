@@ -75,6 +75,39 @@ export default function StudioPilotPage() {
           </p>
         </section>
 
+        <section className="pilot-evidence" aria-labelledby="pilot-evidence-heading">
+          <div>
+            <p className="pilot-kicker">Hypothetical evidence packet</p>
+            <h2 id="pilot-evidence-heading">What the studio takes away</h2>
+            <p>
+              Imagine Michelangelo licensing his fresco to a studio. The evidence
+              packet records his terms, the finished teaser, and his credit and payment.
+            </p>
+          </div>
+          <dl>
+            <div>
+              <dt>Licensor</dt>
+              <dd>Michelangelo</dd>
+            </div>
+            <div>
+              <dt>Licensed work</dt>
+              <dd><em>The Creation of Adam</em></dd>
+            </div>
+            <div>
+              <dt>Permission</dt>
+              <dd>AI image reference for one teaser. Model training excluded.</dd>
+            </div>
+            <div>
+              <dt>Output</dt>
+              <dd>Approved teaser and its distribution record</dd>
+            </div>
+            <div>
+              <dt>Creator credit and fee</dt>
+              <dd>Michelangelo’s credit and license payment receipt</dd>
+            </div>
+          </dl>
+        </section>
+
         <section className="pilot-timeline">
           <h2>Expected timeline</h2>
           <ol>

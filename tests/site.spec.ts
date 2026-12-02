@@ -25,23 +25,23 @@ test.describe("PurposePath site", () => {
     await page.getByRole("navigation").getByRole("link", { name: "RouteForge" }).click();
     await expect(
       page.getByRole("heading", {
-        name: "License styles. Train legally. Ship faster.",
+        name: "License art. Bring worlds to life.",
       }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "What RouteForge is for" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "From source artwork to screen" })).toBeVisible();
   });
 
   test("legacy illustration path redirects to canonical RouteForge page", async ({ page }) => {
     await page.goto("/illistration-market");
     await expect(page).toHaveURL(/\/illustration-market\/?$/);
-    await expect(page.getByRole("heading", { name: "What RouteForge is for" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "From source artwork to screen" })).toBeVisible();
   });
 
   test("waiting list CTA jumps to subscribe form at page bottom", async ({ page }) => {
     await page.goto("/illustration-market");
 
     await page
-      .getByRole("link", { name: "[Subscribe to join the waiting list]" })
+      .getByRole("link", { name: "Join the waitlist" })
       .click();
 
     const subscribeSection = page.locator("#waitlist-subscribe");
@@ -55,6 +55,49 @@ test.describe("PurposePath site", () => {
     await expect(subscribeSection).toBeInViewport();
     await expect(emailInput).toBeVisible();
     await expect(subscribeButton).toBeVisible();
+  });
+
+  test("RouteForge keeps both actions above the artwork on mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/illustration-market");
+
+    const hero = page.getByRole("main").locator("header");
+    const pilotLink = hero.getByRole("link", { name: "Explore the studio pilot" });
+    const waitlistLink = hero.getByRole("link", { name: "Join the waitlist" });
+    const artwork = hero.getByRole("img", { name: /the creation of adam by michelangelo/i });
+
+    await expect(pilotLink).toBeInViewport();
+    await expect(waitlistLink).toBeInViewport();
+    await expect(artwork).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Wikimedia Commons" })).toHaveAttribute(
+      "href",
+      /commons\.wikimedia\.org\/wiki\/File:Creation_of_Adam/,
+    );
+    const artworkTop = (await artwork.boundingBox())!.y;
+
+    for (const link of [pilotLink, waitlistLink]) {
+      const box = (await link.boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(artworkTop);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+    await pilotLink.click();
+    await expect(page).toHaveURL(new URL("/studio-pilot/", page.url()).href);
+
+    await expect(page.getByRole("heading", { name: "What the studio takes away" })).toBeVisible();
+  });
+
+  test("RouteForge loads the original demo when its poster is activated", async ({ page }) => {
+    await page.route("https://www.youtube.com/embed/**", (route) =>
+      route.fulfill({ body: "Demo player", contentType: "text/plain" }),
+    );
+    await page.goto("/illustration-market");
+
+    const frame = page.locator('iframe[title="RouteForge intro video"]');
+    await expect(frame).toHaveCount(0);
+    await page.getByRole("button", { name: "Play the RouteForge demo" }).click();
+    await expect(frame).toBeVisible();
+    await expect(frame).toHaveAttribute("src", /csNdmEslXU0/);
   });
 
   test("homepage presents the corporate thesis and portfolio", async ({ page }) => {

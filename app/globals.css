@@ -137,6 +137,36 @@ body {
 .pilot-detail p, .pilot-service p, .pilot-timeline p, .pilot-timeline li, .pilot-close p { font-size: 1rem; line-height: 1.65; }
 .pilot-service { margin: 45px 0; padding: 26px 30px; background: var(--bg-alt); border-left: 4px solid var(--gold-deep); }
 .pilot-service p { max-width: 850px; }
+.pilot-evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 24px 48px;
+  margin: 0 0 45px;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--gold-deep);
+}
+
+.pilot-evidence h2 {
+  margin: 8px 0;
+  font: 500 1.75rem / 1.15 Georgia, serif;
+}
+
+.pilot-evidence p {
+  max-width: 36ch;
+}
+
+.pilot-evidence dl > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 1.2fr);
+  gap: 8px 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.pilot-evidence dt {
+  font-weight: 700;
+}
+
 .pilot-timeline ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; list-style: none; margin: 18px 0 14px; }
 .pilot-timeline li { border-top: 1px solid var(--border); padding-top: 12px; }
 .pilot-timeline li strong { display: block; }
@@ -147,7 +177,8 @@ body {
 .pilot-close small { display: block; font-size: 0.8rem; margin-top: 20px; color: #ddd3bd; }
 
 @media (max-width: 760px) {
-  .pilot-hero, .pilot-detail-grid, .pilot-timeline ol { grid-template-columns: 1fr; }
+  .pilot-hero, .pilot-detail-grid, .pilot-evidence, .pilot-timeline ol { grid-template-columns: 1fr; }
+  .pilot-evidence dl > div { grid-template-columns: 1fr; gap: 0; }
   .pilot-artwork { max-width: 560px; }
   .pilot-divider { margin-top: 42px; }
 }
@@ -160,6 +191,9 @@ body {
   .pilot-divider { margin: 18px 0; }
   .pilot-detail-grid { gap: 12px 20px; }
   .pilot-service { margin: 18px 0; padding: 12px; }
+  .pilot-evidence { margin-bottom: 16px; padding: 12px; gap: 16px; font-size: 10px; break-inside: avoid; }
+  .pilot-evidence h2 { font-size: 17px; }
+  .pilot-evidence dl > div { padding: 4px 0; }
   .pilot-timeline ol { gap: 14px; }
   .pilot-close { margin-top: 16px; padding: 14px; print-color-adjust: exact; }
   .pilot-primary-link { min-height: 0; padding: 5px 9px; }
