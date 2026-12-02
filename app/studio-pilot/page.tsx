@@ -75,6 +75,35 @@ export default function StudioPilotPage() {
           </p>
         </section>
 
+        <section className="pilot-evidence" aria-labelledby="pilot-evidence-heading">
+          <div>
+            <p className="pilot-kicker">Sample evidence packet</p>
+            <h2 id="pilot-evidence-heading">What the studio takes away</h2>
+            <p>
+              One record ties the source artwork and its permission to the
+              delivered file, creator credit, and payment.
+            </p>
+          </div>
+          <dl>
+            <div>
+              <dt>Source artwork</dt>
+              <dd>Coastal Observatory</dd>
+            </div>
+            <div>
+              <dt>Permission</dt>
+              <dd>Image reference for one short film teaser</dd>
+            </div>
+            <div>
+              <dt>Output</dt>
+              <dd>Approved teaser and its distribution record</dd>
+            </div>
+            <div>
+              <dt>Creator credit and fee</dt>
+              <dd>Approved credit and payment receipt</dd>
+            </div>
+          </dl>
+        </section>
+
         <section className="pilot-timeline">
           <h2>Expected timeline</h2>
           <ol>
