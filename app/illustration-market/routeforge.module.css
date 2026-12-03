@@ -153,25 +153,10 @@
 }
 
 .outputVisual {
-  position: relative;
-  display: grid;
-  align-items: center;
+  display: block;
+  width: 100%;
+  object-fit: contain;
   background: var(--ink-deep);
-}
-
-.outputVisual img {
-  height: 79%;
-  object-position: center 65%;
-}
-
-.outputVisual span {
-  position: absolute;
-  bottom: 10%;
-  left: 0;
-  padding: 4px 12px;
-  background: var(--ink-deep);
-  color: var(--bg);
-  font-size: 0.75rem;
 }
 
 .audiences {
