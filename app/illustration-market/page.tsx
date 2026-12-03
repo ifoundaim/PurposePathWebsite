@@ -91,13 +91,13 @@ export default function IllustrationMarketPage() {
             <li>
               <video
                 className={`${styles.workflowVisual} ${styles.outputVisual}`}
-                aria-label="RouteForge Flash Reveal teaser with Forge the Way"
+                aria-label="RouteForge Flash Reveal teaser with music"
                 controls
                 playsInline
                 preload="none"
-                poster="/media/routeforge/flash-reveal-poster.webp"
+                poster="/media/routeforge/flash-reveal-1440p-poster.webp"
               >
-                <source src="/media/routeforge/flash-reveal-forge-the-way.mp4" type="video/mp4" />
+                <source src="/media/routeforge/flash-reveal-1440p-music-only.mp4" type="video/mp4" />
               </video>
               <h3>Production output</h3>
               <p>
