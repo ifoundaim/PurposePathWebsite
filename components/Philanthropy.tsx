@@ -35,14 +35,17 @@ const campaigns = [
   },
 ];
 
-export default function Philanthropy() {
+export default function Philanthropy({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
+  const StoryHeading = standalone ? "h2" : "h3";
+
   return (
     <section id="philanthropy" className="section" aria-labelledby="philanthropy-title">
-      <div className="container">
+      <div className={standalone ? `container ${styles.page}` : "container"}>
         <div className={styles.intro}>
           <div>
             <p className="eyebrow">Philanthropy</p>
-            <h2 id="philanthropy-title" className="display-title">Who we support</h2>
+            <Heading id="philanthropy-title" className="display-title">Who we support</Heading>
           </div>
           <p>Give through a fundraiser below, or share a story with someone who can help.</p>
         </div>
@@ -59,7 +62,7 @@ export default function Philanthropy() {
                   height={560}
                 />
                 <p className={styles.focus}>{focus}</p>
-                <h3 id={id + "-title"}>{name}</h3>
+                <StoryHeading id={id + "-title"}>{name}</StoryHeading>
                 <p className={styles.story}>{story}</p>
                 <Link
                   className={styles.link}

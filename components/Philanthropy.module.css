@@ -43,7 +43,7 @@
   text-transform: uppercase;
 }
 
-.campaign h3 {
+.campaign :is(h2, h3) {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   font-size: clamp(2.1rem, 3.2vw, 2.75rem);
@@ -121,5 +121,24 @@
 
   .story {
     margin-bottom: 12px;
+  }
+}
+
+@media (min-width: 851px) and (max-height: 800px) {
+  .page .intro {
+    margin-bottom: 22px;
+  }
+
+  .page .art {
+    aspect-ratio: 16 / 9;
+    object-position: center 25%;
+  }
+
+  .page .focus {
+    margin-top: 16px;
+  }
+
+  .page .story {
+    margin-block: 10px;
   }
 }

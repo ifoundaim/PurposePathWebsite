@@ -24,7 +24,7 @@ export default function Footer() {
             <Link href="/#portfolio">Portfolio</Link>
             <Link href="/#hymn">Hymn</Link>
             <Link href="/#principles">Principles</Link>
-            <Link href="/#philanthropy">Philanthropy</Link>
+            <Link href="/philanthropy/">Philanthropy</Link>
             <Link href="/contact-us">Contact</Link>
             <Link href="https://throne.com/ifoundaim" target="_blank" rel="noreferrer">
               Support the founder

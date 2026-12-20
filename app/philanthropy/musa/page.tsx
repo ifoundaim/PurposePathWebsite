@@ -36,7 +36,7 @@ export default function MusaCampaignPage() {
             to confirm the grocery budget and how the money would reach his family.
             We’ll add the fundraiser link here when it’s ready.
           </p>
-          <Link className={styles.link} href="/#philanthropy">
+          <Link className={styles.link} href="/philanthropy/">
             <span aria-hidden="true">←</span> All campaigns
           </Link>
         </div>
