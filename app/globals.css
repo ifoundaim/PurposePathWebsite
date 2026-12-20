@@ -1820,9 +1820,12 @@ label {
 
 #principles,
 #portfolio,
-#hymn,
-#philanthropy {
+#hymn {
   scroll-margin-top: 92px;
+}
+
+#philanthropy {
+  padding-top: clamp(32px, 5vh, 64px);
 }
 
 .display-title {
