@@ -12,6 +12,7 @@ const navLinks = [
   { label: "Principles", href: "/#principles" },
   { label: "RouteForge", href: "/illustration-market" },
   { label: "Capabilities", href: "/services" },
+  { label: "Philanthropy", href: "/#philanthropy" },
   { label: "Contact", href: "/contact-us" },
 ];
 

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import HeroVideo from "@/components/HeroVideo";
+import Philanthropy from "@/components/Philanthropy";
 import RainbowFlowText from "@/components/RainbowFlowText";
 import ScrollReveal, { StaggerContainer } from "@/components/ScrollReveal";
 import purposePathMark from "@/public/brand/purposepath-mark-transparent.png";
@@ -329,6 +330,8 @@ export default function HomePage() {
           </StaggerContainer>
         </div>
       </section>
+
+      <Philanthropy />
 
       <section className="section closing-cta-section">
         <div className="container closing-cta">
