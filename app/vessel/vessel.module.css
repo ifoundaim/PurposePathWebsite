@@ -99,17 +99,35 @@
 }
 
 .sky {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
   position: relative;
   background:
     radial-gradient(ellipse, #63391844, transparent 65%),
     url("./stars.svg") center / contain no-repeat;
 }
 
-.dragon {
-  display: block;
-  width: 100%;
+.device {
+  width: 76%;
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid #f6d899;
+  background: #100e12;
+  box-shadow: 0 0 0 3px #513322, 0 0 0 4px #ad804f, 0 18px 54px #0009, 0 0 72px #eda74938;
+}
+
+/* Center the base Sol panel of the original unboxing triptych on the round display. */
+.seed {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 319%;
+  max-width: none;
   height: auto;
-  mix-blend-mode: screen;
+  transform: translate(-49.8%, -45.16%);
 }
 
 .demo {

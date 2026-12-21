@@ -5,9 +5,9 @@ import styles from "./vessel.module.css";
 
 const title = "天使 — VESSEL | First Light by PurposePath";
 const description =
-  "Meet your Sol, a little AI companion you raise. Wake a baby dragon, give it a name, and try its first offer of help in the First Light browser demo.";
+  "Unbox your VESSEL, wake a tiny winged star, and see your answers become a baby Sol in the First Light browser demo.";
 const url = "https://purposepath.media/vessel/";
-const portrait = "/media/vessel/sol.webp";
+const portrait = "/media/vessel/first-light.webp";
 const demo = "/demos/vessel-first-light.html";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     title, description, url, type: "website", siteName: "PurposePath",
     images: [{
       url: new URL(portrait, url).href,
-      alt: "A baby Sol with golden wings and a heart on its cloak",
+      alt: "An ivory box, a winged Starseed, and a Sol in a round VESSEL",
     }],
   },
   twitter: { card: "summary", title, description, images: [new URL(portrait, url).href] },
@@ -34,23 +34,26 @@ export default function VesselPage() {
           </h1>
           <p className={styles.headline}>An AI companion <em>you raise.</em></p>
           <p className={styles.copy}>
-            Inside your VESSEL lives a little being called a Sol. In First Light,
-            you wake a baby dragon, give it a name, and decide how it can help.
+            Every Sol begins as a tiny winged star. Open the box, wake yours,
+            and tell it what matters to you. Your words shape the companion
+            you’ll meet.
           </p>
           <a href="#first-light" className={styles.play}>
-            Play First Light <span aria-hidden="true">↓</span>
+            Unbox your VESSEL <span aria-hidden="true">↓</span>
           </a>
           <p className={styles.hint}>Browser demo · No sign-in required</p>
         </div>
         <div className={styles.sky}>
-          <Image
-            className={styles.dragon}
-            src={portrait}
-            alt="A baby dragon with a double halo, golden wings, and a glowing heart clasp"
-            width={1254}
-            height={1254}
-            priority
-          />
+          <div className={styles.device}>
+            <Image
+              className={styles.seed}
+              src={portrait}
+              alt="A winged Starseed glowing inside the round VESSEL"
+              width={1536}
+              height={1024}
+              priority
+            />
+          </div>
         </div>
       </header>
 
@@ -69,20 +72,20 @@ export default function VesselPage() {
           allow="clipboard-write"
         />
         <p className={styles.note}>
-          This prototype runs in your browser. Your answers and notes stay here
-          unless you share them. To keep your Sol, save its file and choose
-          “Return to a Sol” next time.
+          Your browser draws your Sol from your answers. Save its file to meet
+          again with “Return to a Sol.” The optional waitlist only asks for
+          your email.
         </p>
       </section>
 
       <section className={styles.after}>
         <div className={styles.closing}>
-          <h2>What would you trust your Sol to do?</h2>
+          <h2>What felt like you?</h2>
           <div>
             <p>
-              Try the sample notes. Your Sol drafts a handoff and leaves a
-              studio quote for you to decide on. We’d love to hear which
-              decisions you would keep for yourself.
+              Maybe it was the symbol on your Sol’s cloak or the color of its
+              glow. We’d love to hear what you recognized and what you wish
+              your Sol had noticed.
             </p>
             <Link href="/contact-us/">Share feedback <span aria-hidden="true">→</span></Link>
           </div>
