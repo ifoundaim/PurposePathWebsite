@@ -1,0 +1,36 @@
+name: Check the live First Light demo
+on:
+  push:
+    branches: [checks/vessel-385d11c]
+
+permissions:
+  contents: read
+
+jobs:
+  vessel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm the public page, demo and portrait
+        run: |
+          curl -fsSL --retry 3 https://purposepath.media/vessel/ -o "$RUNNER_TEMP/vessel.html"
+          grep -q '/demos/vessel-first-light.html' "$RUNNER_TEMP/vessel.html"
+          curl -fsSL --retry 3 https://purposepath.media/demos/vessel-first-light.html | cmp public/demos/vessel-first-light.html -
+          curl -fsSL --retry 3 https://purposepath.media/media/vessel/sol.webp | cmp public/media/vessel/sol.webp -
+      - name: Install the project's locked test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run the desktop and mobile First Light tests on production
+        run: |
+          cat > live.config.ts <<'EOF'
+          import { defineConfig } from '@playwright/test';
+          export default defineConfig({
+            testDir: './tests',
+            retries: 1,
+            reporter: 'list',
+            use: { baseURL: 'https://purposepath.media/', channel: 'chrome' },
+          });
+          EOF
+          ./node_modules/.bin/playwright test --config=live.config.ts tests/vessel.spec.ts
