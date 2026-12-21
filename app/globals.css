@@ -1454,6 +1454,13 @@ label {
   }
 }
 
+@media (min-width: 1081px) and (max-width: 1199px) {
+  nav.nav-links {
+    font-size: 0.9rem;
+    gap: 12px;
+  }
+}
+
 @media (max-width: 1080px) {
   .nav-inner {
     padding: 14px 0;

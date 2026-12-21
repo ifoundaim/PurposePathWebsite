@@ -109,7 +109,7 @@ test.describe("PurposePath site", () => {
       }),
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "RouteForge" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Angelgotchi" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "天使 — VESSEL" })).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Studio & build partnerships" }),
     ).toBeVisible();

@@ -30,6 +30,7 @@ export default function Footer() {
               Support the founder
             </Link>
             <Link href="/illustration-market">RouteForge</Link>
+            <Link href="/vessel/">VESSEL</Link>
             <Link href="https://suno.com/@ifoundaim" target="_blank" rel="noreferrer">
               Hymn on Suno
             </Link>

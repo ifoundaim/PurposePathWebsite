@@ -42,13 +42,13 @@ const portfolio = [
   {
     index: "02",
     eyebrow: "Consumer AI",
-    title: "Angelgotchi",
-    status: "Incubating",
+    title: "天使 — VESSEL",
+    status: "Interactive demo",
     description:
-      "A character-first AI companion experience spanning expressive hardware and software, designed around a secure, user-controlled personal information ecosystem.",
-    thesis: "Powerful AI can feel personal without taking ownership of the person.",
-    href: "https://1333covenant.com/angelgotchibuilder/",
-    cta: "Build your Angelgotchi",
+      "Raise a little AI companion called a Sol. In First Light, wake a baby dragon, give it a name, and see how it helps you close out the workday.",
+    thesis: "Your Sol can offer help. You decide when to take it.",
+    href: "/vessel/",
+    cta: "Try First Light",
   },
   {
     index: "03",
