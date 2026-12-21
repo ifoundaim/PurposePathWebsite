@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type FrameLocator } from "@playwright/test";
 
 const demoPath = "/demos/vessel-first-light.html";
@@ -37,7 +38,7 @@ async function meet(demo: FrameLocator) {
   await expect(demo.getByRole("form")).toHaveCount(0);
 }
 
-test("the base Sol takes shape only after the conversation, and edits change its portrait", async ({ page }) => {
+test("the base Sol takes shape only after the conversation, and edits change its portrait", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.locator("nav").getByRole("link", { name: "VESSEL" })).toHaveAttribute("href", "/vessel/");
   await page.getByRole("link", { name: "Try First Light" }).click();
@@ -68,11 +69,18 @@ test("the base Sol takes shape only after the conversation, and edits change its
   await action(demo, "Download Sol file").click();
   const file = await download;
   expect(file.suggestedFilename()).toBe("VESSEL.sol.json");
+  // Playwright's temporary path has no extension. Reopen the downloaded file as a visitor would.
+  const savedPath = testInfo.outputPath(file.suggestedFilename());
+  await file.saveAs(savedPath);
+  const saved = JSON.parse(await readFile(savedPath, "utf8"));
+  expect(Object.keys(saved).sort()).toEqual(["format", "name", "portrait"]);
+  expect(saved.name).toBe("Dawn");
   await demo.getByRole("button", { name: "Start over" }).click();
   await action(demo, "Clear and start over").click();
   await demo.getByRole("button", { name: "Return to a Sol" }).click();
-  await demo.locator('input[type="file"]').setInputFiles(await file.path());
+  await demo.locator('input[type="file"]').setInputFiles(savedPath);
   await expect(demo.locator(".screen-label")).toHaveText("Dawn");
+  expect((await demo.locator(".true-art").getAttribute("src")) === saved.portrait).toBe(true);
 });
 
 test("mobile signup is voluntary, email-only and handles a failed request", async ({ page }) => {
