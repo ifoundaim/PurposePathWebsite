@@ -45,7 +45,7 @@ const portfolio = [
     title: "天使 — VESSEL",
     status: "Interactive demo",
     description:
-      "Raise a little AI companion called a Sol. In First Light, wake a baby dragon, give it a name, and see how it helps you close out the workday.",
+      "Raise a little AI companion called a Sol. Unbox your VESSEL and watch your Sol take shape as you tell it about your world.",
     thesis: "Your Sol can offer help. You decide when to take it.",
     href: "/vessel/",
     cta: "Try First Light",
