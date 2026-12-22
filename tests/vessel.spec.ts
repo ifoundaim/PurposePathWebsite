@@ -18,7 +18,7 @@ async function wake(demo: FrameLocator) {
   await expect(demo.locator(".true-art")).toBeHidden();
 }
 
-async function meet(demo: FrameLocator) {
+async function interview(demo: FrameLocator) {
   await wake(demo);
   await demo.getByPlaceholder("Your name, if you like").fill("Visitor");
   await action(demo, "Say hello").click();
@@ -32,7 +32,11 @@ async function meet(demo: FrameLocator) {
   await action(demo, "Use just our conversation").click();
   await expect(demo.getByRole("form")).toHaveCount(0);
   await expect(demo.locator(".true-art")).toBeHidden();
-  await action(demo, "Reveal my Sol").click();
+}
+
+async function meet(demo: FrameLocator) {
+  await interview(demo);
+  await action(demo, "Preview a local sketch").click();
   await expect(demo.locator(".true-art")).toHaveAttribute("src", /^data:image\/png;base64,/);
   await expect(demo.locator(".plate")).toHaveAccessibleName(/blue glow and a note clasp/);
   await expect(demo.getByRole("form")).toHaveCount(0);
@@ -53,7 +57,7 @@ test("the base Sol takes shape only after the conversation, and edits change its
   await demo.getByRole("button", { name: /My light/ }).click();
   await demo.locator("textarea").fill("A green garden");
   await action(demo, "Share the memory").click();
-  await action(demo, "Reveal my Sol").click();
+  await action(demo, "Preview a local sketch").click();
   await expect(demo.locator(".plate")).toHaveAccessibleName(/green glow/);
   expect((await demo.locator(".true-art").getAttribute("src")) !== first).toBe(true);
   await demo.getByPlaceholder("Give your Sol a name").fill("Dawn");
@@ -125,4 +129,33 @@ test("mobile signup is voluntary, email-only and handles a failed request", asyn
   await expect(page.getByRole("link", { name: "Open in a new tab" })).toHaveAttribute("href", demoPath);
   await page.goto(demoPath);
   await expect(page.locator(".actions").getByRole("button", { name: "Lift the lid" })).toBeVisible();
+});
+
+test("artists receive only reviewed answers and a separate style guide", async ({ page }) => {
+  const posts: string[] = [];
+  page.on("request", req => { if (req.method() === "POST") posts.push(req.url()); });
+  await page.goto("/vessel/#first-light");
+  const demo = page.frameLocator("iframe[data-first-light]");
+  await interview(demo);
+  await demo.getByRole("button", {name:"Illustrate in ChatGPT", exact:true}).click();
+  await demo.getByText("Read the request", {exact:true}).click();
+  const text = await demo.getByLabel("Full illustration request").inputValue();
+  expect(text).toContain("Our music sessions");
+  expect(text).not.toContain("Visitor");
+  expect(text).toContain("First decide identity from the interview alone");
+  await expect(demo.getByRole("link", {name:/Save the art reference/})).toHaveAttribute("download","VESSEL-art-reference.webp");
+  await expect(demo.getByRole("link", {name:/Open ChatGPT/})).toHaveAttribute("href","https://chatgpt.com/");
+  await expect(demo.getByRole("form")).toHaveCount(0);
+  await demo.locator('input[type="file"]').setInputFiles("public/media/vessel/sol.webp");
+  await expect(demo.getByPlaceholder("Give your Sol a name")).toBeVisible();
+  await demo.getByRole("button", { name: "View full portrait" }).click();
+  await expect(demo.getByRole("dialog")).toBeVisible();
+  await expect(demo.getByRole("link", { name: "Save picture" })).toHaveAttribute("download", "VESSEL-First-Light.webp");
+  await demo.getByRole("button",{name:"Close",exact:true}).click();
+  await expect(demo.getByRole("dialog")).toHaveCount(0);
+  await expect(demo.getByRole("form")).toHaveCount(0);
+  await demo.getByPlaceholder("Give your Sol a name").fill("Coda");
+  await action(demo, "Say their name").click();
+  await expect(demo.getByRole("form", { name:"VESSEL waitlist" })).toBeVisible();
+  expect(posts).toEqual([]);
 });

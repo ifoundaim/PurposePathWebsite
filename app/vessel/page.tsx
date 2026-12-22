@@ -41,7 +41,7 @@ export default function VesselPage() {
           <a href="#first-light" className={styles.play}>
             Unbox your VESSEL <span aria-hidden="true">↓</span>
           </a>
-          <p className={styles.hint}>Browser demo · No sign-in required</p>
+          <p className={styles.hint}>Local sketch · No sign-in required</p>
         </div>
         <div className={styles.sky}>
           <div className={styles.device}>
@@ -72,9 +72,9 @@ export default function VesselPage() {
           allow="clipboard-write"
         />
         <p className={styles.note}>
-          Your browser draws your Sol from your answers. Save its file to meet
-          again with “Return to a Sol.” The optional waitlist only asks for
-          your email.
+          Sketch your Sol on this device or use the art reference and your answers
+          to illustrate it in ChatGPT. Bring the finished image back to name and save your Sol.
+          The waitlist is optional and only asks for an email.
         </p>
       </section>
 
