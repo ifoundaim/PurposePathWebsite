@@ -1,0 +1,87 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: VESSEL First Light, bounded AWS pilot in Oregon
+Parameters:
+  PilotOpen:
+    Type: String
+    AllowedValues: ['yes', 'no']
+    Default: 'no'
+  CloseAtMs:
+    Type: String
+    Default: '0'
+    AllowedPattern: '0|[0-9]{13}'
+Conditions:
+  Enabled: !And
+    - !Equals [!Ref PilotOpen, 'yes']
+    - !Not [!Equals [!Ref CloseAtMs, '0']]
+    - !Equals [!Ref 'AWS::Region', us-west-2]
+Resources:
+  Budget:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: vessel-first-light-20261221-attempts
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+  Painter:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./runtime/
+      Handler: index.handler
+      Runtime: nodejs22.x
+      MemorySize: 512
+      Timeout: 105
+      ReservedConcurrentExecutions: 2
+      Environment:
+        Variables:
+          PILOT_OPEN: !If [Enabled, 'yes', 'no']
+          CLOSE_AT_MS: !Ref CloseAtMs
+          COUNTER: !Ref Budget
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt Budget.Arn
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub 'arn:aws:bedrock:us-west-2:${AWS::AccountId}:inference-profile/us.amazon.nova-2-lite-v1:0'
+                - !Sub 'arn:aws:bedrock:us-west-2:${AWS::AccountId}:inference-profile/us.stability.stable-image-style-guide-v1:0'
+                - 'arn:aws:bedrock:us-*::foundation-model/amazon.nova-2-lite-v1:0'
+                - 'arn:aws:bedrock:us-*::foundation-model/stability.stable-image-style-guide-v1:0'
+  Endpoint:
+    Type: AWS::Lambda::Url
+    Condition: Enabled
+    Properties:
+      AuthType: NONE
+      TargetFunctionArn: !GetAtt Painter.Arn
+      Cors:
+        AllowOrigins: ['https://purposepath.media']
+        AllowHeaders: [content-type]
+        AllowMethods: [POST]
+  UrlPermission:
+    Type: AWS::Lambda::Permission
+    Condition: Enabled
+    Properties:
+      FunctionName: !Ref Painter
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+  InvokePermission:
+    Type: AWS::Lambda::Permission
+    Condition: Enabled
+    Properties:
+      FunctionName: !Ref Painter
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+Outputs:
+  PilotUrl:
+    Condition: Enabled
+    Value: !Join ['', [!GetAtt Endpoint.FunctionUrl, 'portrait']]
