@@ -41,7 +41,7 @@ export default function VesselPage() {
           <a href="#first-light" className={styles.play}>
             Unbox your VESSEL <span aria-hidden="true">↓</span>
           </a>
-          <p className={styles.hint}>Local sketch · No sign-in required</p>
+          <p className={styles.hint}>Personalized portrait · No sign-in required</p>
         </div>
         <div className={styles.sky}>
           <div className={styles.device}>
@@ -72,9 +72,8 @@ export default function VesselPage() {
           allow="clipboard-write"
         />
         <p className={styles.note}>
-          Sketch your Sol on this device or use the art reference and your answers
-          to illustrate it in ChatGPT. Bring the finished image back to name and save your Sol.
-          The waitlist is optional and only asks for an email.
+          Review your answers and tap “Reveal my Sol.” Your portrait appears here
+          automatically. You can name your Sol, save it and join the optional email waitlist.
         </p>
       </section>
 

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import * as engine from "./runtime/engine.mjs";
 export async function checkPilot({run,LIMIT,ORIGIN,reservation}){
  const assert=(x,why)=>{if(!x)throw Error(why)};
@@ -48,3 +49,14 @@ export async function checkPilot({run,LIMIT,ORIGIN,reservation}){
 }
 
 console.log(await checkPilot(engine));
+
+
+// Validate site wiring separately from Lambda-only tests in CloudShell.
+if (process.argv.includes("--site")) {
+ const demo=readFileSync(new URL("../../public/demos/vessel-first-light.html",import.meta.url),"utf8");
+ if (/sol\.webp|chatgpt\.com|local sketch|outsideStudio|function illustrate\(/i.test(demo)) throw Error("The demo must never substitute an example portrait or external generator");
+ const url=demo.match(/const pilotURL='([^']*)', pilotDeadline=(\d+)/);
+ if (!url || (url[1] && (!/^https:\/\/[a-z0-9]+\.lambda-url\.us-west-2\.on\.aws\/portrait$/.test(url[1]) || !Number(url[2]) || !demo.includes('connect-src https://formspree.io/f/xgolrloo '+url[1]+'"')))) throw Error("Incorrect pilot URL or CSP");
+ if (!url[1] && url[2]!=="0") throw Error("Unconfigured pilot must be closed");
+ console.log("No sample portrait or alternate generator. Pilot configuration is consistent.");
+}

@@ -1,9 +1,38 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type FrameLocator } from "@playwright/test";
+import sharp from "sharp";
+import { expect, test, type FrameLocator, type Page, type Route } from "@playwright/test";
 
 const demoPath = "/demos/vessel-first-light.html";
 const action = (demo: FrameLocator, name: string) =>
   demo.locator(".actions").getByRole("button", { name, exact: true });
+
+// Never contact the live pilot, even when testing a configured release.
+const fixtureURL = "https://vessel-test.invalid/portrait";
+async function mockPilot(page: Page, handle?: (route: Route) => Promise<void>, closed = false) {
+  const posts: unknown[] = [];
+  const image = await sharp({ create: { width: 1024, height: 1024, channels: 3, background: "#c59453" } })
+    .png().toBuffer();
+  await page.route("https://*.on.aws/**", route => route.abort());
+  await page.route("**" + demoPath, async route => {
+    const response = await route.fetch();
+    const body = (await response.text())
+      .replace(/connect-src [^"]+/, "connect-src https://formspree.io/f/xgolrloo " + fixtureURL)
+      .replace(/const pilotURL='[^']*', pilotDeadline=\d+/,
+        "const pilotURL='" + fixtureURL + "', pilotDeadline=" + (closed ? 0 : Date.now() + 600000));
+    await route.fulfill({ response, body });
+  });
+  await page.route(fixtureURL, async route => {
+    const req = route.request();
+    if (req.method() !== "POST") return route.abort();
+    posts.push(req.postDataJSON());
+    if (handle) return handle(route);
+    await route.fulfill({ json: {
+      portrait: "data:image/png;base64," + image.toString("base64"),
+      story: "A musical note for the songs you share.", act: "Play one chord.", hello: "I hear your song.",
+    } });
+  });
+  return posts;
+}
 
 async function wake(demo: FrameLocator) {
   await expect(demo.locator(".cover")).toBeVisible();
@@ -18,7 +47,7 @@ async function wake(demo: FrameLocator) {
   await expect(demo.locator(".true-art")).toBeHidden();
 }
 
-async function interview(demo: FrameLocator) {
+async function interview(demo: FrameLocator, closed = false) {
   await wake(demo);
   await demo.getByPlaceholder("Your name, if you like").fill("Visitor");
   await action(demo, "Say hello").click();
@@ -29,37 +58,51 @@ async function interview(demo: FrameLocator) {
   await action(demo, "Wait until I ask for help").click();
   await demo.locator("textarea").fill("A quiet blue lake");
   await action(demo, "Share the memory").click();
-  await action(demo, "Use just our conversation").click();
-  await expect(demo.getByRole("form")).toHaveCount(0);
+  if (!closed) await expect(demo.getByRole("form")).toHaveCount(0);
   await expect(demo.locator(".true-art")).toBeHidden();
 }
 
 async function meet(demo: FrameLocator) {
   await interview(demo);
-  await action(demo, "Preview a local sketch").click();
+  await action(demo, "Reveal my Sol").click();
   await expect(demo.locator(".true-art")).toHaveAttribute("src", /^data:image\/png;base64,/);
-  await expect(demo.locator(".plate")).toHaveAccessibleName(/blue glow and a note clasp/);
+  await expect(demo.locator(".plate")).toHaveAccessibleName(/Your illustrated Sol/);
   await expect(demo.getByRole("form")).toHaveCount(0);
 }
 
-test("the base Sol takes shape only after the conversation, and edits change its portrait", async ({ page }, testInfo) => {
+test("one reveal sends the reviewed answers once, then allows naming, saving and returning", async ({ page }, testInfo) => {
+  const posts = await mockPilot(page);
   await page.goto("/");
   await expect(page.locator("nav").getByRole("link", { name: "VESSEL" })).toHaveAttribute("href", "/vessel/");
   await page.getByRole("link", { name: "Try First Light" }).click();
   await expect(page).toHaveURL(/\/vessel\/$/);
   await page.getByRole("link", { name: "Unbox your VESSEL" }).click();
   const demo = page.frameLocator("iframe[data-first-light]");
-  await meet(demo);
-  const first = await demo.locator(".true-art").getAttribute("src");
-  await action(demo, "What shaped my Sol?").click();
-  await expect(demo.locator(".caption")).toContainText("musical note");
-  await demo.getByRole("button", { name: "Edit my answers" }).click();
+  await interview(demo);
+  await expect(demo.locator(".actions .go")).toHaveCount(1);
+  await expect(demo.getByText(/Amazon Bedrock/)).toBeVisible();
+  await expect(demo.getByText(/ChatGPT|sketch|copy my request|share answers/i)).toHaveCount(0);
+  await expect(demo.locator('input[type="file"]')).toHaveCount(0);
+  await demo.getByPlaceholder("A favorite animal, color or symbol…").fill("A little otter");
   await demo.getByRole("button", { name: /My light/ }).click();
   await demo.locator("textarea").fill("A green garden");
   await action(demo, "Share the memory").click();
-  await action(demo, "Preview a local sketch").click();
-  await expect(demo.locator(".plate")).toHaveAccessibleName(/green glow/);
-  expect((await demo.locator(".true-art").getAttribute("src")) !== first).toBe(true);
+  expect(posts).toEqual([]);
+  await action(demo, "Reveal my Sol").click();
+  await expect(demo.getByPlaceholder("Give your Sol a name")).toBeVisible();
+  expect(posts).toEqual([{
+    consent: "vessel-art-v1", request: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    answers: { self: "Playing guitar", keep: "Our music sessions", help: "Encourage me to sing",
+      bound: "Wait until I ask for help.", home: "A green garden", note: "A little otter" },
+  }]);
+  await action(demo, "What shaped my Sol?").click();
+  await expect(demo.locator(".caption")).toContainText("musical note");
+  await action(demo, "Hide the story").click();
+  await expect(demo.locator(".caption")).toContainText("I hear your song.");
+  await demo.getByRole("button", { name: "View full portrait" }).click();
+  await expect(demo.getByRole("dialog")).toBeVisible();
+  await expect(demo.getByRole("link", { name: "Save picture" })).toHaveAttribute("download", "VESSEL-First-Light.png");
+  await demo.getByRole("button", { name: "Close", exact: true }).click();
   await demo.getByPlaceholder("Give your Sol a name").fill("Dawn");
   await action(demo, "Say their name").click();
   await expect(demo.getByRole("form", { name: "VESSEL waitlist" })).toBeVisible();
@@ -85,9 +128,11 @@ test("the base Sol takes shape only after the conversation, and edits change its
   await demo.locator('input[type="file"]').setInputFiles(savedPath);
   await expect(demo.locator(".screen-label")).toHaveText("Dawn");
   expect((await demo.locator(".true-art").getAttribute("src")) === saved.portrait).toBe(true);
+  expect(posts).toHaveLength(1);
 });
 
 test("mobile signup is voluntary, email-only and handles a failed request", async ({ page }) => {
+  const portraits = await mockPilot(page);
   await page.setViewportSize({ width: 375, height: 812 });
   const posts: unknown[] = [];
   await page.route("https://formspree.io/**", async route => {
@@ -103,6 +148,7 @@ test("mobile signup is voluntary, email-only and handles a failed request", asyn
   const frame = page.locator("iframe[data-first-light]");
   const demo = frame.contentFrame();
   await meet(demo);
+  expect(portraits).toHaveLength(1);
   await demo.getByPlaceholder("Give your Sol a name").fill("Dawn");
   await action(demo, "Say their name").click();
   await expect.poll(() => demo.locator("body").evaluate(
@@ -131,31 +177,55 @@ test("mobile signup is voluntary, email-only and handles a failed request", asyn
   await expect(page.locator(".actions").getByRole("button", { name: "Lift the lid" })).toBeVisible();
 });
 
-test("artists receive only reviewed answers and a separate style guide", async ({ page }) => {
-  const posts: string[] = [];
-  page.on("request", req => { if (req.method() === "POST") posts.push(req.url()); });
+for (const status of [422, 503, 200]) {
+  test("quality, service and decoding failures preserve the review without retries (" + status + ")", async ({ page }) => {
+    const posts = await mockPilot(page, route => route.fulfill({ status, json: {
+      portrait: "data:image/png;base64,AAAA", hello: "Hello", story: "Story", act: "Act",
+    } }));
+    await page.goto("/vessel/#first-light");
+    const demo = page.frameLocator("iframe[data-first-light]");
+    await interview(demo);
+    await action(demo, "Reveal my Sol").click();
+    await expect(demo.getByText(/Your answers are still here/)).toBeVisible();
+    await expect(action(demo, "Reveal my Sol")).toBeVisible();
+    await expect(demo.getByRole("button", { name: /Playing guitar/ })).toBeVisible();
+    await expect(demo.locator(".true-art")).toBeHidden();
+    await expect(demo.getByRole("form")).toHaveCount(0);
+    expect(posts).toHaveLength(1);
+  });
+}
+
+for (const closed of [true, false]) {
+  test("an expired or full pilot ends at the optional waitlist (expired=" + closed + ")", async ({ page }) => {
+    const posts = await mockPilot(page, route => route.fulfill({ status: 429, json: {} }), closed);
+    await page.goto("/vessel/#first-light");
+    const demo = page.frameLocator("iframe[data-first-light]");
+    await interview(demo, closed);
+    if (!closed) await action(demo, "Reveal my Sol").click();
+    await expect(demo.getByText("Portraits are paused.")).toBeVisible();
+    await expect(demo.getByRole("form", { name: "VESSEL waitlist" })).toBeVisible();
+    await expect(action(demo, "Reveal my Sol")).toHaveCount(0);
+    await expect(demo.locator(".true-art")).toBeHidden();
+    expect(posts).toHaveLength(closed ? 0 : 1);
+  });
+}
+
+test("back during generation discards a late result", async ({ page }) => {
+  let release!: () => void;
+  const waiting = new Promise<void>(resolve => { release = resolve; });
+  const posts = await mockPilot(page, async route => {
+    await waiting;
+    await route.fulfill({ status: 429, json: {} });
+  });
   await page.goto("/vessel/#first-light");
   const demo = page.frameLocator("iframe[data-first-light]");
   await interview(demo);
-  await demo.getByRole("button", {name:"Illustrate in ChatGPT", exact:true}).click();
-  await demo.getByText("Read the request", {exact:true}).click();
-  const text = await demo.getByLabel("Full illustration request").inputValue();
-  expect(text).toContain("Our music sessions");
-  expect(text).not.toContain("Visitor");
-  expect(text).toContain("First decide identity from the interview alone");
-  await expect(demo.getByRole("link", {name:/Save the art reference/})).toHaveAttribute("download","VESSEL-art-reference.webp");
-  await expect(demo.getByRole("link", {name:/Open ChatGPT/})).toHaveAttribute("href","https://chatgpt.com/");
-  await expect(demo.getByRole("form")).toHaveCount(0);
-  await demo.locator('input[type="file"]').setInputFiles("public/media/vessel/sol.webp");
-  await expect(demo.getByPlaceholder("Give your Sol a name")).toBeVisible();
-  await demo.getByRole("button", { name: "View full portrait" }).click();
-  await expect(demo.getByRole("dialog")).toBeVisible();
-  await expect(demo.getByRole("link", { name: "Save picture" })).toHaveAttribute("download", "VESSEL-First-Light.webp");
-  await demo.getByRole("button",{name:"Close",exact:true}).click();
-  await expect(demo.getByRole("dialog")).toHaveCount(0);
-  await expect(demo.getByRole("form")).toHaveCount(0);
-  await demo.getByPlaceholder("Give your Sol a name").fill("Coda");
-  await action(demo, "Say their name").click();
-  await expect(demo.getByRole("form", { name:"VESSEL waitlist" })).toBeVisible();
-  expect(posts).toEqual([]);
+  await action(demo, "Reveal my Sol").click();
+  await expect.poll(() => posts.length).toBe(1);
+  await expect(action(demo, "Reveal my Sol")).toHaveCount(0);
+  await demo.getByRole("button", { name: "Back to review" }).click();
+  release();
+  await expect(action(demo, "Reveal my Sol")).toBeVisible();
+  await expect(demo.locator(".true-art")).toBeHidden();
+  expect(posts).toHaveLength(1);
 });

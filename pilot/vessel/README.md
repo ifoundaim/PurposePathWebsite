@@ -1,6 +1,6 @@
 # First Light • private evaluation
 
-This branch is staged for evaluation. The Pages demo stays in guided mode. No AWS deployment runs on a push.
+One final review leads directly to a Bedrock portrait. A closed pilot ends at the optional waitlist. The demo has no example portrait, local drawing, upload or external generator in the reveal flow. Pushing to the pilot branch does not deploy AWS or Pages.
 
 ## Status
 
@@ -17,4 +17,4 @@ The first AWS image used one of five private test slots. The design copied the f
 
 The template is closed by default. Use a single stack and retain the counter for this pilot. Test real DynamoDB conditions with a separate isolated fixture before exposing the URL. Never reset or recreate the visitor counter. The user approved a maximum of 25 visitor attempts total. A duplicate request ID cannot claim another slot. A failed renderer or reviewer consumes a slot. The count limits model attempts, not arbitrary network traffic or AWS account billing. Origin checking is not authentication. Keep the pilot brief, verify credits before launch, monitor the grant and disable the URL if the balance cannot be confirmed.
 
-Only after visual acceptance and real counter verification, use a short explicit epoch-millisecond cutoff and enable the URL. Set pilotURL and pilotDeadline in public/demos/vessel-first-light.html to the HTTPS /portrait output and matching cutoff. Append that exact endpoint to the CSP connect-src directive. Update the page note and verify consent, timeout, full-size view, offline sketch, saved return and waitlist. Use mock network responses for browser tests, keeping visitor capacity intact. Set PilotOpen to no to remove the endpoint and leave the counter in place. No reference image, email, visitor text or visitor portrait belongs in Git.
+Only after visual acceptance and real counter verification, use a short explicit epoch-millisecond cutoff and enable the URL. Set pilotURL and pilotDeadline in public/demos/vessel-first-light.html to the HTTPS /portrait output and matching cutoff. Append that exact endpoint to the CSP connect-src directive. Run `node pilot/vessel/test.mjs --site` and `npm run test:e2e -- tests/vessel.spec.ts` from the project root. Verify the reveal with two different approved test interviews, the timeout state, full-size view, saved return and waitlist. Use mock network responses for browser tests, keeping visitor capacity intact. Set PilotOpen to no to remove the endpoint and leave the counter in place. No reference image, email, visitor text or visitor portrait belongs in Git.
