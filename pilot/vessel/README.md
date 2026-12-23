@@ -1,20 +1,18 @@
-# First Light • private evaluation
+# VESSEL First Light
 
-One final review leads directly to a Bedrock portrait. A closed pilot ends at the optional waitlist. The demo has no example portrait, local drawing, upload or external generator in the reveal flow. Pushing to the pilot branch does not deploy AWS or Pages.
+The static Pages demo sends one reviewed interview to the Oregon Lambda URL. Nova designs a new Sol from the interview, Stability AI Style Guide paints from the visual brief and private reference, and Nova reviews the result. Only accepted PNGs appear. The visitor can save a Sol locally. The email form is separate. No preset, external generator or image upload is used for the reveal.
 
-## Status
+## December 23 credit pilot
 
-The first AWS image used one of five private test slots. The design copied the feline identity from the master even though the visitor requested a rabbit. The previous reviewer accepted the wrong character. Keep that result rejected. This revision derives identity exclusively from the interview, guides rendering with the master at lower strength and compares the generated image to both the approved answers and the brief. The changed strength is experimental.
+The single stack is `vessel-first-light-1221` in us-west-2. The approved lifetime limit is 25 public attempts. A DynamoDB transaction reserves an attempt before calling the models and prevents replay. Failures count. The SDK never retries a model call. The Lambda and browser both close generation on December 30, 2026 at 09:18:16 UTC. Returning to a saved Sol and joining the waitlist continue to work.
 
-## Private run
+The five private test slots are spent. Do not rerun them. The final two interviews produced a winged musk ox for a hiker and a book-holding guardian for a writer. QA can miss individual details like the precise number of halo rings. The test images and the approved square master stay private and outside this repository.
 
-1. Use the original private us-west-2 CloudShell pilot directory with the Fern attempt marker in place. Copy this directory's source there. Copy the approved square master to runtime/master.png in the private workspace only. Keep all reference files out of Git. Use Node 22 and install @aws-sdk/client-bedrock-runtime and @aws-sdk/client-dynamodb locally in runtime for evaluation. The deployed Lambda uses its Node runtime AWS SDK.
-2. Run `node test.mjs` for simulated consent, quality rejection, expiration, replay and limit checks. Validate the SAM template in Oregon before any deployment.
-3. Confirm the Activate grant still covers the services and has ample balance. Use `node test-portrait.mjs Tempo` to check a plan, then `node test-portrait.mjs Tempo --paint` for one attempt. Inspect the result before continuing. The other remaining fixtures are Tide, North and Ember. Keep the same attempt markers even after failures. Respect the account's two image requests per minute. Do not reuse Fern or request extra renders.
-4. Inspect full-size and 254 px and 108 px circular crops. Require an individual silhouette matching the requested animal, expression, legible personal emblem, correct limbs, two wings, the double halo and star, and the canonical illustration finish. Log elapsed time and the actual number of successful calls separately from quality approvals.
+The cap covers model attempts. It does not limit arbitrary network traffic or guarantee credit coverage for the entire account. Check Activate balance and coverage before any extension. To stop early, redeploy the same stack with PilotOpen=no and CloseAtMs=0. Clear the endpoint, cutoff and CSP allowlist entry in the same site release. Retain the existing counter. Do not recreate it.
 
-## Release
+## Operations
 
-The template is closed by default. Use a single stack and retain the counter for this pilot. Test real DynamoDB conditions with a separate isolated fixture before exposing the URL. Never reset or recreate the visitor counter. The user approved a maximum of 25 visitor attempts total. A duplicate request ID cannot claim another slot. A failed renderer or reviewer consumes a slot. The count limits model attempts, not arbitrary network traffic or AWS account billing. Origin checking is not authentication. Keep the pilot brief, verify credits before launch, monitor the grant and disable the URL if the balance cannot be confirmed.
-
-Only after visual acceptance and real counter verification, use a short explicit epoch-millisecond cutoff and enable the URL. Set pilotURL and pilotDeadline in public/demos/vessel-first-light.html to the HTTPS /portrait output and matching cutoff. Append that exact endpoint to the CSP connect-src directive. Run `node pilot/vessel/test.mjs --site` and `npm run test:e2e -- tests/vessel.spec.ts` from the project root. Verify the reveal with two different approved test interviews, the timeout state, full-size view, saved return and waitlist. Use mock network responses for browser tests, keeping visitor capacity intact. Set PilotOpen to no to remove the endpoint and leave the counter in place. No reference image, email, visitor text or visitor portrait belongs in Git.
+* Run `node pilot/vessel/test.mjs --site` from the repo root. Run `npm run test:e2e -- tests/vessel.spec.ts` with Playwright Chromium installed. The browser tests intercept generation requests.
+* The SAM source directory is `pilot/vessel`. Use the original private CloudShell workspace. Only the runtime folder, with its two modules and private master.png, goes into Lambda. No browser keys are required. Never commit images, user answers, deployment packages or private invocation output.
+* `test-counter.mjs` verifies real transactional behavior on isolated probe keys. `test-lambda.mjs` records the setup of the one completed private invocation. The public deployment uses template.yaml and runtime directly. Check the deployed environment and CORS after updates. Validate connectivity with OPTIONS and a deliberately empty JSON object. Neither calls a model.
+* Keep the exact HTTPS /portrait URL in both the CSP and the demo constant. The server cutoff is authoritative. Use the same epoch milliseconds in the demo, and bump the iframe version to avoid cached HTML. Only a push to main deploys Pages.

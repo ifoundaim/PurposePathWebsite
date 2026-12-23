@@ -6,3 +6,9 @@ runtime/*.png
 node_modules/
 .aws-sam/
 samconfig.toml
+private-check/
+private.yaml
+event.json
+result.json
+pilot-until.txt
+function.name

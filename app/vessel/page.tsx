@@ -8,7 +8,7 @@ const description =
   "Unbox your VESSEL, wake a tiny winged star, and see your answers become a baby Sol in the First Light browser demo.";
 const url = "https://purposepath.media/vessel/";
 const portrait = "/media/vessel/first-light.webp";
-const demo = "/demos/vessel-first-light.html";
+const demo = "/demos/vessel-first-light.html?v=20261223";
 
 export const metadata: Metadata = {
   title,
@@ -41,7 +41,7 @@ export default function VesselPage() {
           <a href="#first-light" className={styles.play}>
             Unbox your VESSEL <span aria-hidden="true">↓</span>
           </a>
-          <p className={styles.hint}>Personalized portrait · No sign-in required</p>
+          <p className={styles.hint}>Limited portrait pilot · No sign-in required</p>
         </div>
         <div className={styles.sky}>
           <div className={styles.device}>
@@ -72,8 +72,9 @@ export default function VesselPage() {
           allow="clipboard-write"
         />
         <p className={styles.note}>
-          Review your answers and tap “Reveal my Sol.” Your portrait appears here
-          automatically. You can name your Sol, save it and join the optional email waitlist.
+          During the pilot, tap “Reveal my Sol” after your conversation. Your portrait
+          appears here automatically. Name your Sol and save it to come back later.
+          Joining the email waitlist is optional.
         </p>
       </section>
 

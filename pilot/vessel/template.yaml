@@ -37,7 +37,6 @@ Resources:
       Runtime: nodejs22.x
       MemorySize: 512
       Timeout: 105
-      ReservedConcurrentExecutions: 2
       Environment:
         Variables:
           PILOT_OPEN: !If [Enabled, 'yes', 'no']

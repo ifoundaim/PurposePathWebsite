@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src https://formspree.io/f/xgolrloo">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src https://formspree.io/f/xgolrloo https://iwsf7ph3sgfj5vokwcoz5cw4ca0kowuf.lambda-url.us-west-2.on.aws/portrait">
 <title>First Light · 天使 — VESSEL</title>
 <style>#tenshi-benediction{container-type:inline-size;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--paper:light-dark(#fcf9f4,#201e1e);--ink:light-dark(#231f20,#fff5e6);--mut:light-dark(#71655a,#c8bdb2);--soft:light-dark(#f1ebe2,#302b28);--foil:light-dark(#875825,#e8bc7d);--edge:light-dark(#e3dbd1,#49413c);--ray:#ffcf83;color:var(--ink);font-size:14px;line-height:1.4}
 #tenshi-benediction *{box-sizing:border-box}
@@ -410,7 +410,7 @@ portrait.alt='Baby Sol in the round VESSEL display'
 portrait.hidden=true
 let imageData='', mode='new', pet='', notes='', sample=false, previous=0, serial=0, last=16
 const fields=[...inputRows.slice(1).map(([key])=>key),'note']
-const pilotURL='', pilotDeadline=0
+const pilotURL='https://iwsf7ph3sgfj5vokwcoz5cw4ca0kowuf.lambda-url.us-west-2.on.aws/portrait', pilotDeadline=1798622296000
 let drawing=null, exhausted=false
 const pilotOpen=()=>!!(pilotURL&&!exhausted&&Date.now()<pilotDeadline&&globalThis.crypto?.randomUUID)
 function requestBody(){
@@ -597,7 +597,7 @@ function go(n){
  }
  if(formed&&n!==22&&n!==23)foot('View full portrait',openArtwork)
  if(n===0){
-  say('First Light','A little light is waiting.','Inside this box is a sleeping Sol. Its first form will come from your conversation.','You’ll review your answers before they go to Amazon Bedrock for your portrait. Leave out private details.')
+  say('First Light','A little light is waiting.','Inside this box is a sleeping Sol. Its first form will come from your conversation.',pilotOpen()?'You’ll review your answers before they go to Amazon Bedrock for your portrait. Leave out private details.':'Portraits are paused. You can still wake Sol, try the conversation and join the waitlist.')
   mainBoth('Lift the lid',()=>go(1))
   foot('Return to a Sol',()=>go(13))
  }else if(n===1){

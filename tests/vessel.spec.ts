@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { expect, test, type FrameLocator, type Page, type Route } from "@playwright/test";
 
-const demoPath = "/demos/vessel-first-light.html";
+const demoPath = "/demos/vessel-first-light.html?v=20261223";
 const action = (demo: FrameLocator, name: string) =>
   demo.locator(".actions").getByRole("button", { name, exact: true });
 
@@ -13,7 +13,7 @@ async function mockPilot(page: Page, handle?: (route: Route) => Promise<void>, c
   const image = await sharp({ create: { width: 1024, height: 1024, channels: 3, background: "#c59453" } })
     .png().toBuffer();
   await page.route("https://*.on.aws/**", route => route.abort());
-  await page.route("**" + demoPath, async route => {
+  await page.route(url => url.pathname === demoPath.split("?")[0], async route => {
     const response = await route.fetch();
     const body = (await response.text())
       .replace(/connect-src [^"]+/, "connect-src https://formspree.io/f/xgolrloo " + fixtureURL)

@@ -39,6 +39,7 @@ export async function checkPilot({run,LIMIT,ORIGIN,reservation}){
  await attempt(event(2),422,{inspect:async()=>({pass:true})});
  await attempt(event(3),503,{paint:async()=>{counts.paint++;throw Error("provider failure")}});
  await attempt(event(4),422,{design:async()=>({})});
+ await attempt(event(0),422,{reserve:async()=>true,design:async()=>({species:"otter",emblem:"wave"})});
  await attempt(event(5),503,{reserve:async()=>{throw Error("counter unavailable")}});
  assert(counts.paint===3,"unexpected retry");
  const results=await Promise.all(Array.from({length:50},(_,i)=>run(event(5+i),service)));

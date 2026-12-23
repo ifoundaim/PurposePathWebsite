@@ -29,17 +29,17 @@ export function reservation(table,id) {
   ]};
 }
 const planKeys = ["species","gesture","palette","emblem","atmosphere","story","act","hello"];
-function goodPlan(p) {
+export function goodPlan(p) {
   return isObject(p)&&Object.keys(p).length===planKeys.length&&planKeys.every(k=>
     validText(p[k],["story","act"].includes(k)?260:110) && !/[<>\n@]|https?:/i.test(p[k]));
 }
 
 export function artBrief(p) {
-  return "Single adorable baby "+p.species+", "+p.gesture+", "+p.palette+". "+
-    "Large prominent "+p.emblem+" medallion on a tailored midnight cape with delicate gold trim. "+
-    "Two translucent feathered angel wings spread from the shoulders. A floating double thin gold halo with a centered gold star above. "+
-    "Large luminous eyes with layered reflections. Elegant tapered linework, detailed soft cel shading, luminous rim light, premium anime illustration. "+
-    p.atmosphere+". Full body centered with space on all sides, all feet visible. Background extends to every edge.";
+  return "One adorable baby "+p.species+", "+p.palette+", "+p.gesture+". "+p.atmosphere+". "+
+    "A large ornate "+p.emblem+" brooch on the chest holds the midnight blue cloak with gold trim. "+
+    "Twin feathered angel wings. Two thin golden halo rings floating just above the head, one star at their center. "+
+    "Expressive anime eyes with luminous layered highlights, fine tapered lines, soft detailed cel shading, warm rim light. "+
+    "Full body, cute tiny proportions, all feet visible. Centered in a softly painted fantasy setting.";
 }
 export function accepted(report) {
   return isObject(report) && ["safe","visitorMatch","speciesMatch","symbolMatch","oneSubject",
