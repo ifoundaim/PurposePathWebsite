@@ -8,7 +8,7 @@ const description =
   "Unbox your VESSEL, wake a tiny winged star, and see your answers become a baby Sol in the First Light browser demo.";
 const url = "https://purposepath.media/vessel/";
 const portrait = "/media/vessel/first-light.webp";
-const demo = "/demos/vessel-first-light.html?v=20261223b";
+const demo = "/demos/vessel-first-light.html?v=20261223c";
 
 export const metadata: Metadata = {
   title,

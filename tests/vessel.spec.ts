@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { expect, test, type FrameLocator, type Page, type Route } from "@playwright/test";
 
-const demoPath = "/demos/vessel-first-light.html?v=20261223b";
+const demoPath = "/demos/vessel-first-light.html?v=20261223c";
 const action = (demo: FrameLocator, name: string) =>
   demo.locator(".actions").getByRole("button", { name, exact: true });
 
@@ -159,12 +159,15 @@ test("mobile signup is voluntary, links the selected Sol and handles a failed re
   const input = demo.getByLabel("Waitlist email");
   await input.fill("visitor@example.test");
   await expect(demo.getByRole("checkbox")).not.toBeChecked();
+  await expect(demo.locator(".profile-option")).toContainText("You can reopen the file here anytime.");
   await demo.getByRole("checkbox").check();
   expect(posts).toEqual([]);
   await action(demo, "Join the VESSEL waitlist").click();
   await expect(demo.locator(".feedback")).toContainText("couldn’t confirm");
   await action(demo, "Join the VESSEL waitlist").click();
   await expect(demo.locator(".feedback")).toContainText("on the VESSEL waitlist");
+  await expect(demo.locator(".feedback")).toContainText("Your profile email is queued. Check your inbox");
+  await expect(action(demo, "Download Sol profile")).toBeVisible();
   expect(posts).toHaveLength(2);
   for (const body of posts) {
     expect(body).toEqual({

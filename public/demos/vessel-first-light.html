@@ -582,7 +582,7 @@ function waitlist(){
  const status=create('div',form,'feedback')
  status.setAttribute('role','status')
  if(signup==='joined'){
-   status.textContent='You’re on the VESSEL waitlist.'+(requested?' Your profile email is queued. Keep a copy now while delivery is being set up.':' Thank you for being here.')
+   status.textContent='You’re on the VESSEL waitlist.'+(requested?' Your profile email is queued. Check your inbox in a few minutes or download a copy now.':' Thank you for being here.')
    if(imageData&&pet)button('Download Sol profile',saveSol,'join',form)
    return
  }
@@ -597,7 +597,7 @@ function waitlist(){
    const option=create('label',form,'profile-option')
    send=create('input',option);send.type='checkbox';send.checked=false
    const caption=create('span',option,'','Email me my Sol’s character profile')
-   create('small',caption,'','Keep the portrait, name and story for future VESSEL setup. Email delivery is pending. You can download the file now and reopen it here.')
+   create('small',caption,'','Save your Sol’s portrait, name and story for future VESSEL setup. You can reopen the file here anytime.')
  }
  const join=create('button',form,'join','Join the VESSEL waitlist')
  join.type='submit'
