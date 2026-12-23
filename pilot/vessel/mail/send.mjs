@@ -52,6 +52,7 @@ async function transition(id,from,to,receipt=""){
     ExpressionAttributeValues:{":from":from,":to":to,":time":new Date().toISOString(),":yes":true,":receipt":receipt}}));
 }
 export async function handler(){
+  if(process.env.MAIL_ENABLED!=="yes")return {paused:true};
   const pending=await db.send(new QueryCommand({TableName,IndexName:"Delivery",
     KeyConditionExpression:"delivery=:q",ExpressionAttributeValues:{":q":"queued"},Limit:10}));
   if(!pending.Items?.length)return {queued:0};

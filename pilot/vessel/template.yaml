@@ -81,6 +81,7 @@ Resources:
       Timeout: 100
       Environment:
         Variables:
+          MAIL_ENABLED: !Ref DeliverProfiles
           SENDER: founder@purposepath.media
           REGISTRY: !Ref Registry
           VAULT: !Ref Vault
@@ -89,7 +90,7 @@ Resources:
           Type: Schedule
           Properties:
             Schedule: rate(5 minutes)
-            Enabled: !If [CanDeliver, true, false]
+            State: !If [CanDeliver, 'ENABLED', 'DISABLED']
       Policies:
         - Statement:
             - Effect: Allow
