@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { expect, test, type FrameLocator, type Page, type Route } from "@playwright/test";
 
-const demoPath = "/demos/vessel-first-light.html?v=20261223";
+const demoPath = "/demos/vessel-first-light.html?v=20261223b";
 const action = (demo: FrameLocator, name: string) =>
   demo.locator(".actions").getByRole("button", { name, exact: true });
 
@@ -16,18 +16,19 @@ async function mockPilot(page: Page, handle?: (route: Route) => Promise<void>, c
   await page.route(url => url.pathname === demoPath.split("?")[0], async route => {
     const response = await route.fetch();
     const body = (await response.text())
-      .replace(/connect-src [^"]+/, "connect-src https://formspree.io/f/xgolrloo " + fixtureURL)
+      .replace(/connect-src [^"]+/, "connect-src https://vessel-test.invalid")
       .replace(/const pilotURL='[^']*', pilotDeadline=\d+/,
         "const pilotURL='" + fixtureURL + "', pilotDeadline=" + (closed ? 0 : Date.now() + 600000));
     await route.fulfill({ response, body });
   });
+  await page.route("https://vessel-test.invalid/progress", route => route.fulfill({ json: { step: 2 } }));
   await page.route(fixtureURL, async route => {
     const req = route.request();
     if (req.method() !== "POST") return route.abort();
     posts.push(req.postDataJSON());
     if (handle) return handle(route);
     await route.fulfill({ json: {
-      portrait: "data:image/png;base64," + image.toString("base64"),
+      portrait: "data:image/png;base64," + image.toString("base64"), claim: "00000000-1234-4aab-b000-00000000000" + posts.length,
       story: "A musical note for the songs you share.", act: "Play one chord.", hello: "I hear your song.",
     } });
   });
@@ -91,7 +92,7 @@ test("one reveal sends the reviewed answers once, then allows naming, saving and
   await action(demo, "Reveal my Sol").click();
   await expect(demo.getByPlaceholder("Give your Sol a name")).toBeVisible();
   expect(posts).toEqual([{
-    consent: "vessel-art-v1", request: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    consent: "vessel-save-v2", request: expect.stringMatching(/^[0-9a-f-]{36}$/),
     answers: { self: "Playing guitar", keep: "Our music sessions", help: "Encourage me to sing",
       bound: "Wait until I ask for help.", home: "A green garden", note: "A little otter" },
   }]);
@@ -120,7 +121,7 @@ test("one reveal sends the reviewed answers once, then allows naming, saving and
   const savedPath = testInfo.outputPath(file.suggestedFilename());
   await file.saveAs(savedPath);
   const saved = JSON.parse(await readFile(savedPath, "utf8"));
-  expect(Object.keys(saved).sort()).toEqual(["format", "name", "portrait"]);
+  expect(Object.keys(saved).sort()).toEqual(["act","format","hello","name","portrait","story"]);
   expect(saved.name).toBe("Dawn");
   await demo.getByRole("button", { name: "Start over" }).click();
   await action(demo, "Clear and start over").click();
@@ -131,15 +132,15 @@ test("one reveal sends the reviewed answers once, then allows naming, saving and
   expect(posts).toHaveLength(1);
 });
 
-test("mobile signup is voluntary, email-only and handles a failed request", async ({ page }) => {
+test("mobile signup is voluntary, links the selected Sol and handles a failed request", async ({ page }) => {
   const portraits = await mockPilot(page);
   await page.setViewportSize({ width: 375, height: 812 });
   const posts: unknown[] = [];
-  await page.route("https://formspree.io/**", async route => {
+  await page.route("https://vessel-test.invalid/join", async route => {
     if (route.request().method() !== "POST") return route.abort();
-    expect(route.request().url()).toBe("https://formspree.io/f/xgolrloo");
+    expect(route.request().url()).toBe("https://vessel-test.invalid/join");
     posts.push(route.request().postDataJSON());
-    await route.fulfill({ status: posts.length === 1 ? 503 : 200, json: { ok: posts.length > 1 } });
+    await route.fulfill({ status: posts.length === 1 ? 503 : 200, json: { joined: posts.length > 1, profile: "queued" } });
   });
   await page.goto("/");
   await page.locator(".menu-button").click();
@@ -157,6 +158,8 @@ test("mobile signup is voluntary, email-only and handles a failed request", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const input = demo.getByLabel("Waitlist email");
   await input.fill("visitor@example.test");
+  await expect(demo.getByRole("checkbox")).not.toBeChecked();
+  await demo.getByRole("checkbox").check();
   expect(posts).toEqual([]);
   await action(demo, "Join the VESSEL waitlist").click();
   await expect(demo.locator(".feedback")).toContainText("couldn’t confirm");
@@ -166,10 +169,8 @@ test("mobile signup is voluntary, email-only and handles a failed request", asyn
   for (const body of posts) {
     expect(body).toEqual({
       email: "visitor@example.test",
-      _subject: "天使 — VESSEL waitlist",
-      list: "VESSEL",
-      source: "First Light",
-      consent: "VESSEL email updates",
+      consent: "vessel-waitlist-v2", signupId: expect.any(String),
+      sendProfile: true, claim:"00000000-1234-4aab-b000-000000000001", name:"Dawn",
     });
   }
   await expect(page.getByRole("link", { name: "Open in a new tab" })).toHaveAttribute("href", demoPath);
@@ -221,6 +222,8 @@ test("back during generation discards a late result", async ({ page }) => {
   const demo = page.frameLocator("iframe[data-first-light]");
   await interview(demo);
   await action(demo, "Reveal my Sol").click();
+  await expect(demo.getByRole("progressbar")).toBeVisible();
+  await expect(demo.getByRole("progressbar")).toHaveAttribute("aria-valuenow","2");
   await expect.poll(() => posts.length).toBe(1);
   await expect(action(demo, "Reveal my Sol")).toHaveCount(0);
   await demo.getByRole("button", { name: "Back to review" }).click();
@@ -228,4 +231,19 @@ test("back during generation discards a late result", async ({ page }) => {
   await expect(action(demo, "Reveal my Sol")).toBeVisible();
   await expect(demo.locator(".true-art")).toBeHidden();
   expect(posts).toHaveLength(1);
+});
+test("reroll uses a fresh request and can switch back before naming", async ({page})=>{
+  const requests = await mockPilot(page);
+  await page.goto("/vessel/#first-light");
+  const demo=page.frameLocator("iframe[data-first-light]");
+  await meet(demo);
+  await action(demo,"🎲 Reroll my Sol").click();
+  await action(demo,"Switch to my other Sol").click();
+  expect(requests).toHaveLength(2);
+  const [first,next]=requests as {answers:unknown,request:string}[];
+  expect(first.answers).toEqual(next.answers);
+  expect(first.request).not.toEqual(next.request);
+  await demo.getByPlaceholder("Give your Sol a name").fill("Echo");
+  await action(demo,"Say their name").click();
+  await expect(demo.getByRole("checkbox")).not.toBeChecked();
 });

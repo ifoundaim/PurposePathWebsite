@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src https://formspree.io/f/xgolrloo https://iwsf7ph3sgfj5vokwcoz5cw4ca0kowuf.lambda-url.us-west-2.on.aws/portrait">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src https://iwsf7ph3sgfj5vokwcoz5cw4ca0kowuf.lambda-url.us-west-2.on.aws/portrait https://iwsf7ph3sgfj5vokwcoz5cw4ca0kowuf.lambda-url.us-west-2.on.aws/progress https://iwsf7ph3sgfj5vokwcoz5cw4ca0kowuf.lambda-url.us-west-2.on.aws/join">
 <title>First Light · 天使 — VESSEL</title>
 <style>#tenshi-benediction{container-type:inline-size;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--paper:light-dark(#fcf9f4,#201e1e);--ink:light-dark(#231f20,#fff5e6);--mut:light-dark(#71655a,#c8bdb2);--soft:light-dark(#f1ebe2,#302b28);--foil:light-dark(#875825,#e8bc7d);--edge:light-dark(#e3dbd1,#49413c);--ray:#ffcf83;color:var(--ink);font-size:14px;line-height:1.4}
 #tenshi-benediction *{box-sizing:border-box}
@@ -168,6 +168,21 @@ footer{display:flex;align-items:center;justify-content:space-between;padding:19p
 #tenshi-benediction .art-view .bar>*{color:#ffe3af;font-size:15px;text-decoration:underline}
 #tenshi-benediction .drawing .starpath{animation:solbreath 4s ease-in-out infinite;transform-origin:center}
 @keyframes solbreath{0%,100%{transform:scale(.91);opacity:.84}50%{transform:scale(1.04);opacity:1;filter:drop-shadow(0 0 10px var(--ray))}}
+#tenshi-benediction .first-progress{padding:20px 18px 15px;border:1px solid #614444;border-radius:18px;color:#fff4dd;background:radial-gradient(ellipse at 87% 8%,#563d49,transparent 68%),linear-gradient(120deg,#211c28,#362330);box-shadow:0 6px 18px #4c291614;overflow:hidden}
+#tenshi-benediction .phase-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:18px/1.2 Georgia,serif}
+#tenshi-benediction .phase-count{color:#f1d6a7;font:500 12px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tenshi-benediction .orbit-track{height:6px;background:#ffffff24;border-radius:8px;margin:21px 5px 18px;position:relative}
+#tenshi-benediction .orbit-fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#b07fba,#ffc781 72%,#fff7cf);border-radius:8px;box-shadow:0 0 12px #ffbd6088;transition:width .6s cubic-bezier(.2,.7,.3,1)}
+#tenshi-benediction .orbit-fill::after{content:"✦";position:absolute;right:0;top:50%;transform:translate(50%,-50%);color:#fff4cd;text-shadow:0 0 5px #ffd067,0 0 16px #ffc066;font:24px/1 Georgia;animation:guidestar 1.7s ease-in-out infinite}
+#tenshi-benediction .orbit-track i{position:absolute;top:50%;height:7px;width:7px;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #e3be91;background:#452f40}
+#tenshi-benediction .orbit-track i.done{background:#ffe5a5;border-color:#ffefd6}
+#tenshi-benediction .phase-legend{display:flex;justify-content:space-between;color:#e8d5ca;font:500 11px system-ui;letter-spacing:.04em}
+#tenshi-benediction .again-sol{justify-content:center;gap:9px;color:#604323;border:1px solid #d1ae74;background:linear-gradient(100deg,#fffaf1,#f7e7cc)}
+#tenshi-benediction .again-sol:hover{background:#f6deb3}
+#tenshi-benediction .profile-option{font:500 14px/1.4 system-ui;align-items:flex-start;cursor:pointer;border:1px solid #e5cda5;border-radius:11px;background:#fff6e9;padding:12px;gap:10px;display:flex}
+#tenshi-benediction .profile-option input{width:18px;height:18px;min-height:18px;min-width:18px;flex:0 0 18px;margin:1px 0;padding:0;appearance:auto;accent-color:#855926}
+#tenshi-benediction .profile-option small{display:block;font-size:12px;line-height:1.4;color:#6a5446;font-weight:400;margin-top:4px}
+@keyframes guidestar{50%{opacity:.72;text-shadow:0 0 8px #ffd067,0 0 23px #ffc066}}
 </style>
 </head>
 <body>
@@ -209,7 +224,7 @@ footer{display:flex;align-items:center;justify-content:space-between;padding:19p
  </div>
 </div>
 </div>
-<footer><span>天使 &nbsp;—&nbsp; VESSEL</span><span>First Light &nbsp; / &nbsp; 0.4.0</span></footer>
+<footer><span>天使 &nbsp;—&nbsp; VESSEL</span><span>First Light &nbsp; / &nbsp; 0.5.0</span></footer>
 <noscript>Open this file in a browser with JavaScript enabled.</noscript>
 </main>
 <script>
@@ -410,34 +425,76 @@ portrait.alt='Baby Sol in the round VESSEL display'
 portrait.hidden=true
 let imageData='', mode='new', pet='', notes='', sample=false, previous=0, serial=0, last=16
 const fields=[...inputRows.slice(1).map(([key])=>key),'note']
-const pilotURL='https://iwsf7ph3sgfj5vokwcoz5cw4ca0kowuf.lambda-url.us-west-2.on.aws/portrait', pilotDeadline=1798622296000
+const pilotURL='https://iwsf7ph3sgfj5vokwcoz5cw4ca0kowuf.lambda-url.us-west-2.on.aws/portrait', pilotDeadline=1803970800000
 let drawing=null, exhausted=false
 const pilotOpen=()=>!!(pilotURL&&!exhausted&&Date.now()<pilotDeadline&&globalThis.crypto?.randomUUID)
 function requestBody(){
  const answers=Object.fromEntries(fields.filter(k=>a[k].trim()).map(k=>[k,a[k].trim()]))
- return {consent:'vessel-art-v1',answers,request:crypto.randomUUID()}
+ return {consent:'vessel-save-v2',answers,request:crypto.randomUUID()}
+}
+const endpoint=path=>new URL('/'+path,pilotURL).href
+const submit=(path,body,signal)=>fetch(endpoint(path),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal,body:JSON.stringify(body)})
+let prior=null
+function progressDisplay(){
+ const card=create('div',actions,'first-progress')
+ const line=create('div',card,'phase-line'),phase=create('span',line),count=create('span',line,'phase-count')
+ phase.setAttribute('role','status')
+ const track=create('div',card,'orbit-track')
+ track.setAttribute('role','progressbar');track.setAttribute('aria-label','Creating your Sol')
+ track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','5')
+ const points=[0,1,2,3,4,5].map(n=>{const mark=create('i',track);mark.style.left=(n*20)+'%';return mark})
+ const fill=create('div',track,'orbit-fill')
+ const legend=create('div',card,'phase-legend')
+ for(const title of ['Starseed','Portrait','First Light'])create('span',legend,'',title)
+ const stages=['Gathering your words','Finding my form','Painting my portrait','Checking the details','Saving my story','Ready to meet you']
+ let current=-1
+ const update=n=>{
+  if(!Number.isInteger(n)||n<=current||n>5)return
+  current=n;phase.textContent=stages[n];count.textContent=n===5?'Complete':(n+1)+' of 5'
+  track.setAttribute('aria-valuenow',n);track.setAttribute('aria-valuetext',stages[n])
+  fill.style.width=n*20+'%'
+  points.forEach((mark,i)=>mark.classList.toggle('done',i<=n))
+ }
+ update(0)
+ return update
+}
+function returnFromStudio(reason=''){
+ const rolling=!!imageData
+ go(rolling?15:8)
+ if(reason)message(reason+(rolling?' Your previous Sol is safe.':pilotOpen()?' Your answers are still here. You can try again.':''))
 }
 async function studio(){
- if(!pilotOpen()){go(8);return}
- const id=serial,controller=new AbortController()
+ if(!pilotOpen()){returnFromStudio('Portraits are paused.');return}
+ const id=serial,controller=new AbortController(),body=requestBody(),update=progressDisplay()
  drawing=controller
+ let pending=true, nextPoll
  const timeout=setTimeout(()=>controller.abort(),110000)
- const reminder=setTimeout(()=>{if(id===serial)message('Still here. The illustration is taking a little longer. Please keep this tab open.')},24000)
+ const reminder=setTimeout(()=>{if(id===serial)message('The illustration is taking a little longer. Please keep this tab open.')},24000)
+ async function poll(){
+  if(!pending||id!==serial||controller.signal.aborted)return
+  try{
+   const r=await submit('progress',{request:body.request},controller.signal)
+   if(r.ok){const {step}=await r.json();if(pending&&id===serial&&step>=1&&step<=4)update(step)}
+  }catch{}
+  if(pending&&id===serial)nextPoll=setTimeout(poll,1350)
+ }
+ nextPoll=setTimeout(poll,850)
  try{
-   const r=await fetch(pilotURL,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal,body:JSON.stringify(requestBody())})
+   const r=await submit('portrait',body,controller.signal)
    if(id!==serial)return
    if(!r.ok)throw new Error(String(r.status))
    const result=await r.json()
    if(id!==serial)return
-   if(typeof result.portrait!=='string'||!/^data:image\/png;base64,/.test(result.portrait)||result.portrait.length>5900000||!['story','act','hello'].every(k=>typeof result[k]==='string'&&result[k].length<=320))throw new Error('image')
-   acceptImage(result.portrait,'','studio',{story:result.story,act:result.act,hello:result.hello})
+   if(typeof result.portrait!=='string'||!/^data:image\/png;base64,/.test(result.portrait)||result.portrait.length>5900000||!['story','act','hello'].every(k=>typeof result[k]==='string'&&result[k].length<=320)||typeof result.claim!=='string'||result.claim.length!==36)throw new Error('image')
+   update(4)
+   acceptImage(result.portrait,'','studio',{story:result.story,act:result.act,hello:result.hello,claim:result.claim},update)
  }catch(err){
    if(id!==serial)return
    exhausted=err.message==='410'||err.message==='429'
-   go(8)
-   if(pilotOpen())message((err.message==='422'?'This portrait didn’t pass our quality check.':'I couldn’t finish taking shape.')+' Your answers are still here. You can try again.')
- }finally{clearTimeout(timeout);clearTimeout(reminder);if(drawing===controller)drawing=null}
+   returnFromStudio(exhausted?'The pilot has reached its limit.':err.message==='422'?'This portrait didn’t pass our quality check.':'I couldn’t finish taking shape.')
+ }finally{pending=false;clearTimeout(nextPoll);clearTimeout(timeout);clearTimeout(reminder);controller.abort();if(drawing===controller)drawing=null}
 }
+
 function openArtwork(){
  const dlg=create('dialog',root,'art-view')
  dlg.setAttribute('aria-label','Full portrait of your Sol')
@@ -461,13 +518,12 @@ function copyField(value,caption,buttonLabel,rows=5){
  })
  return t
 }
-function acceptImage(url,name,source,details=null){
+function acceptImage(url,name,source,details=null,update=null){
  const id=++serial
  const failed=()=>{
    if(id!==serial)return
    if(source==='studio'){
-     go(8)
-     message('I couldn’t open this portrait. Your answers are still here. You can try again.')
+     returnFromStudio('I couldn’t open this portrait.')
    }else message('I couldn’t read that Sol file. Try another saved copy.')
  }
  if(typeof url!=='string'||url.length>24000050||!/^data:image\/(png|jpeg|webp);base64,/.test(url))return failed()
@@ -476,8 +532,16 @@ function acceptImage(url,name,source,details=null){
    if(id!==serial)return
    const w=im.naturalWidth,h=im.naturalHeight
    if(!w||!h||w*h>36000000||(source==='studio'&&(w!==h||w<900)))return failed()
-   imageData=url;pet=name;mode=source;personal=details
-   go(name?16:15);pulse();if(!mute)play(1)
+   const reveal=()=>{
+     if(id!==serial)return
+     if(source==='studio'&&imageData)prior={imageData,personal}
+     imageData=url;pet=name;mode=source;personal=details
+     go(name?16:15);pulse();if(!mute)play(1)
+   }
+   if(update){
+     update(5)
+     setTimeout(reveal,window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:450)
+   }else reveal()
  }
  im.onerror=failed
  im.src=url
@@ -494,83 +558,85 @@ function picker(){
      const data=JSON.parse(await f.text())
      if(id!==serial)return
      if(data.format!=='vessel.sol/1'||typeof data.name!=='string'||!data.name.trim()||data.name.length>26)throw Error()
-     acceptImage(data.portrait,data.name.trim(),'return')
+     const keys=['story','hello','act']
+     const saved=keys.every(k=>typeof data[k]==='string'&&data[k].length<=320)?Object.fromEntries(keys.map(k=>[k,data[k]])):null
+     acceptImage(data.portrait,data.name.trim(),'return',saved)
    }catch{if(id===serial)message('Choose a saved VESSEL.sol.json file.')}
  }
 }
 function saveSol(){
- const data={format:'vessel.sol/1',name:pet,portrait:imageData}
+ const data={format:'vessel.sol/1',name:pet,portrait:imageData,...(personal?{story:personal.story,hello:personal.hello,act:personal.act}:{})}
  const blob=new Blob([JSON.stringify(data)],{type:'application/json'})
  const url=URL.createObjectURL(blob)
  const link=document.createElement('a')
  link.href=url;link.download='VESSEL.sol.json';link.click()
  setTimeout(()=>URL.revokeObjectURL(url),20000)
- message('Open the downloaded file with “Return to a Sol”. It holds the name and original image, including any image metadata. Store it privately.')
+ message('Open the downloaded file with “Return to a Sol”. Keep it private for future VESSEL setup. Device import is still in development.')
 }
 
-// A separate opt-in at the end. Never serialize the interview, artwork or notes.
-let signup='idle'
+// Only an explicit signup links a private, server-issued character receipt to an email address.
+let signup='idle',signupId='',requested=false
 function waitlist(){
  const form=create('form',actions,'signup')
  form.setAttribute('aria-label','VESSEL waitlist')
  const status=create('div',form,'feedback')
  status.setAttribute('role','status')
  if(signup==='joined'){
-   status.textContent='You’re on the VESSEL waitlist. Thank you for being here.'
+   status.textContent='You’re on the VESSEL waitlist.'+(requested?' Your profile email is queued. Keep a copy now while delivery is being set up.':' Thank you for being here.')
+   if(imageData&&pet)button('Download Sol profile',saveSol,'join',form)
    return
  }
- if(signup==='pending'){
-   status.textContent='Sending your signup…'
-   return
- }
+ if(signup==='pending'){status.textContent='Saving your signup…';return}
  const label=create('label',form,'slot','Want to know when VESSEL is ready?')
  const field=create('input',label)
- field.type='email'
- field.placeholder='you@example.com'
- field.maxLength=254
- field.required=true
- field.autocomplete='email'
+ field.type='email';field.placeholder='you@example.com';field.maxLength=254;field.required=true;field.autocomplete='email'
  field.setAttribute('aria-label','Waitlist email')
+ const linked=!!(personal?.claim&&pet&&mode==='studio')
+ let send
+ if(linked){
+   const option=create('label',form,'profile-option')
+   send=create('input',option);send.type='checkbox';send.checked=false
+   const caption=create('span',option,'','Email me my Sol’s character profile')
+   create('small',caption,'','Keep the portrait, name and story for future VESSEL setup. Email delivery is pending. You can download the file now and reopen it here.')
+ }
  const join=create('button',form,'join','Join the VESSEL waitlist')
  join.type='submit'
- create('p',form,'consent','Optional. PurposePath will email you about VESSEL. Only your email goes to Formspree for signup.')
- if(signup==='error')status.textContent='We couldn’t confirm your signup. Please check your email address and try again.'
+ create('p',form,'consent',linked?'Joining lets PurposePath email you about VESSEL and links your email to this Sol and the answers you shared. The profile omits your interview and work notes.':'Joining lets PurposePath save your email and send VESSEL updates.')
+ if(signup==='error')status.textContent='We couldn’t confirm your signup. Please try again.'
  form.onsubmit=async event=>{
    event.preventDefault()
    const email=field.value.trim()
    if(!email||!field.checkValidity()||signup==='pending'||signup==='joined')return
    const session=a.nonce
-   signup='pending'
-   join.disabled=field.disabled=true
-   status.textContent='Sending your signup…'
-   const controller=new AbortController()
-   const timeout=setTimeout(()=>controller.abort(),15000)
+   if(!signupId)signupId=crypto.randomUUID()
+   const sendProfile=!!send?.checked
+   const data={email,consent:'vessel-waitlist-v2',sendProfile,signupId,...(linked?{claim:personal.claim,name:pet}:{})}
+   signup='pending';join.disabled=field.disabled=true
+   if(send)send.disabled=true
+   status.textContent='Saving your signup…'
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000)
    try{
-     const response=await fetch('https://formspree.io/f/xgolrloo',{
-       method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-       body:JSON.stringify({email,_subject:'天使 — VESSEL waitlist',list:'VESSEL',source:'First Light',consent:'VESSEL email updates'}),
-       credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
-     })
-     const reply=await response.json()
-     if(!response.ok||reply.ok===false||reply.errors?.length||reply.error)throw Error('Signup not confirmed')
+     const response=await submit('join',data,controller.signal)
+     const result=await response.json()
+     if(!response.ok||result.joined!==true||result.profile!==(sendProfile?'queued':'none'))throw Error()
      if(session!==a.nonce)return
-     signup='joined'
-     form.replaceChildren(status)
-     status.textContent='You’re on the VESSEL waitlist. Thank you for being here.'
+     signup='joined';requested=sendProfile
+     if(form.isConnected){form.remove();waitlist()}
    }catch{
      if(session!==a.nonce)return
-     signup='error'
-     status.textContent='We couldn’t confirm your signup. Please check your connection and try again.'
+     signup='error';status.textContent='We couldn’t confirm your signup. Please check your connection and try again.'
      join.disabled=field.disabled=false
+     if(send)send.disabled=false
    }finally{
      clearTimeout(timeout)
-     if(session===a.nonce&&!form.isConnected&&el('.signup')){el('.signup').remove();waitlist()}
+     if(session===a.nonce&&!form.isConnected&&el('.signup')&&signup!=='joined'){el('.signup').remove();waitlist()}
+     if(session===a.nonce&&!form.isConnected&&signup==='joined'&&el('.signup')?.textContent==='Saving your signup…'){el('.signup').remove();waitlist()}
    }
  }
 }
 
 function reset(){
- signup='idle';a=blank();pet='';personal=null;imageData='';notes='';sample=false;mode='new'
+ signup='idle';signupId='';requested=false;prior=null;a=blank();pet='';personal=null;imageData='';notes='';sample=false;mode='new'
  portrait.removeAttribute('src');revising=false;stopSound();go(0)
 }
 function wake(){
@@ -643,22 +709,22 @@ function go(n){
    note.value=a.note;note.maxLength=200;note.rows=2;note.autocomplete='off'
    note.placeholder='A favorite animal, color or symbol…'
    note.oninput=()=>{a.note=note.value;paint(true)}
-   create('div',actions,'footline','Reveal my Sol sends these answers to Amazon Bedrock (Nova and Stability AI) in the US. Your nickname stays on this device.')
+   create('div',actions,'footline','When you reveal or reroll, PurposePath sends these answers to Amazon Bedrock in the US and saves them with each completed Sol. Your nickname stays here. Leave out private details.')
    primary('Reveal my Sol',()=>{a.note=note.value.trim();go(28)})
   }
  }else if(n===28){
   say('First Light','I can feel my wings.','Your Sol is taking shape. Stay here to see who wakes up.','Your portrait will appear here automatically.')
-  foot('Back to review',()=>go(8))
+  foot(imageData?'Keep my previous Sol':'Back to review',()=>returnFromStudio())
   studio()
  }else if(n===13){
   say('Homecoming','Welcome back.','Open your saved Sol to return to the same name and portrait.','The file opens on this device.')
   picker();foot('Back',()=>go(0))
  }else if(n===14){
-  say('First light','Start fresh?','This clears the answers, portrait and notes in this window. Downloads stay on your device.')
+  say('First light','Start fresh?','This clears this window. Saved profiles, recorded answers and waitlist signups stay with PurposePath. Downloads stay on your device.')
   primary('Clear and start over',reset)
   button('Go back',()=>go(previous))
  }else if(n===22){
-  say('Keep this Sol','Save a copy?','You can return to this exact name and portrait without generating again.','The file contains your Sol’s name and original picture, including any image metadata.')
+  say('Keep this Sol','Save a copy?','You can return to this exact name and portrait without generating again.','Keep this file for future VESSEL setup. You can reopen it here today. Device import is still in development.')
   primary('Download Sol file',saveSol)
   button('Back',()=>go(last))
  }
@@ -666,7 +732,7 @@ function go(n){
  if(n!==14){
   if(!mute&&n!==0)foot('Chime',()=>{pulse();play(formed?1:0)})
   const sound=foot(mute?'Enable sound':'Mute',()=>{mute=!mute;if(mute)stopSound();else play(1);sound.firstChild.textContent=mute?'Enable sound':'Mute';if(n===1.5)small.textContent=mute?'Sound is off.':'Listen for the first chime.'})
-  if(n>1)foot('Start over',()=>{previous=n===28?8:n;go(14)})
+  if(n>1)foot('Start over',()=>{previous=n===28?(imageData?15:8):n;go(14)})
  }
  if(n!==0)headline.focus({preventScroll:true})
  if(window.innerWidth<650) {
@@ -687,10 +753,18 @@ function meeting(n){
   const b=primary(again?'Keep this name':'Say their name',()=>{
    pet=t.value.trim().slice(0,26)
    if(!pet)return
-   go(again?last:16);pulse();if(!mute)play(1)
+   prior=null;go(again?last:16);pulse();if(!mute)play(1)
   })
   t.oninput=()=>{b.disabled=!t.value.trim()};t.oninput()
   t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!b.disabled){e.preventDefault();b.onclick()}}
+  if(!again&&mode==='studio'){
+   if(pilotOpen())button('🎲 Reroll my Sol',()=>go(28),'again-sol')
+   if(prior)button('Switch to my other Sol',()=>{
+     const old={imageData,personal}
+     imageData=prior.imageData;personal=prior.personal;prior=old
+     go(15);pulse()
+   })
+  }
   if(personal&&!again){
    const greeting=detail.textContent
    const why=button('What shaped my Sol?',b=>{

@@ -8,7 +8,7 @@ const description =
   "Unbox your VESSEL, wake a tiny winged star, and see your answers become a baby Sol in the First Light browser demo.";
 const url = "https://purposepath.media/vessel/";
 const portrait = "/media/vessel/first-light.webp";
-const demo = "/demos/vessel-first-light.html?v=20261223";
+const demo = "/demos/vessel-first-light.html?v=20261223b";
 
 export const metadata: Metadata = {
   title,
@@ -41,7 +41,7 @@ export default function VesselPage() {
           <a href="#first-light" className={styles.play}>
             Unbox your VESSEL <span aria-hidden="true">↓</span>
           </a>
-          <p className={styles.hint}>Limited portrait pilot · No sign-in required</p>
+          <p className={styles.hint}>1,000 portrait attempts · Through March 1, 2027</p>
         </div>
         <div className={styles.sky}>
           <div className={styles.device}>
@@ -72,9 +72,9 @@ export default function VesselPage() {
           allow="clipboard-write"
         />
         <p className={styles.note}>
-          During the pilot, tap “Reveal my Sol” after your conversation. Your portrait
-          appears here automatically. Name your Sol and save it to come back later.
-          Joining the email waitlist is optional.
+          Meet your Sol, or reroll with the same answers. Keep a profile you can
+          reopen here and request a copy by email when you join the waitlist.
+          Each reveal or reroll uses one of the pilot’s 1,000 attempts.
         </p>
       </section>
 

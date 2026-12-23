@@ -17,8 +17,8 @@ try{
  await db.send(new PutItemCommand({TableName,Item:{...key("-test"),attempts:{N:String(LIMIT-2)}},ConditionExpression:"attribute_not_exists(id)"}));
  assert(await write("a"));assert(!await write("a"));assert(await write("b"));assert(!await write("c"));
  const read=await db.send(new GetItemCommand({TableName,Key:key("-test"),ConsistentRead:true}));
- assert.equal(read.Item.attempts.N,'25');
- console.log("Real DynamoDB rejected duplicate, accepted 25 and rejected 26");
+ assert.equal(read.Item.attempts.N,String(LIMIT));
+ console.log("Real DynamoDB rejected duplicate, accepted 1000 and rejected 1001");
 }finally{
  for(const id of ["-test","a","b","c"])await db.send(new DeleteItemCommand({TableName,Key:key(id)}));
 }

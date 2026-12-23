@@ -2,6 +2,7 @@ import {readFileSync} from "node:fs";
 import {randomInt} from "node:crypto";
 import {BedrockRuntimeClient,ConverseCommand,InvokeModelCommand} from "@aws-sdk/client-bedrock-runtime";
 import {DynamoDBClient,TransactWriteItemsCommand} from "@aws-sdk/client-dynamodb";
+import {archive,stage,extraRoute} from "./registry.mjs";
 import {reservation,run} from "./engine.mjs";
 
 const opts={region:"us-west-2",maxAttempts:1};
@@ -30,6 +31,7 @@ async function reason(system,parts,tokens,temperature){
   return JSON.parse(text.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""));
 }
 export const service={
+  stage,archive,
   active:process.env.PILOT_OPEN==="yes", until:Number(process.env.CLOSE_AT_MS),now:Date.now,
   async reserve(id){
     try{
@@ -60,4 +62,4 @@ export const service={
       [{image:{format:"png",source:{bytes:Buffer.from(png,"base64")}}},{text:JSON.stringify({answers,plannedSpecies:plan.species})}],420,0);
   }
 };
-export const handler=event=>run(event,service);
+export const handler=event=>event.rawPath==="/portrait"?run(event,service):extraRoute(event);

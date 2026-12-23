@@ -6,11 +6,16 @@ Parameters:
     Type: String
     AllowedValues: ['yes', 'no']
     Default: 'no'
+  DeliverProfiles:
+    Type: String
+    AllowedValues: ['yes', 'no']
+    Default: 'no'
   CloseAtMs:
     Type: String
     Default: '0'
     AllowedPattern: '0|[0-9]{13}'
 Conditions:
+  CanDeliver: !Equals [!Ref DeliverProfiles, 'yes']
   Enabled: !And
     - !Equals [!Ref PilotOpen, 'yes']
     - !Not [!Equals [!Ref CloseAtMs, '0']]
@@ -29,6 +34,79 @@ Resources:
       KeySchema:
         - AttributeName: id
           KeyType: HASH
+  Registry:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: id, AttributeType: S}
+        - {AttributeName: delivery, AttributeType: S}
+        - {AttributeName: linkedAt, AttributeType: S}
+      KeySchema:
+        - {AttributeName: id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: Delivery
+          KeySchema:
+            - {AttributeName: delivery, KeyType: HASH}
+            - {AttributeName: linkedAt, KeyType: RANGE}
+          Projection: {ProjectionType: KEYS_ONLY}
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+  Vault:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+  ProfileMailer:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./mail/
+      Handler: send.handler
+      Runtime: nodejs22.x
+      MemorySize: 512
+      Timeout: 100
+      Environment:
+        Variables:
+          SENDER: founder@purposepath.media
+          REGISTRY: !Ref Registry
+          VAULT: !Ref Vault
+      Events:
+        Batch:
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
+            Enabled: !If [CanDeliver, true, false]
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:Query]
+              Resource: !Sub '${Registry.Arn}/index/Delivery'
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt Registry.Arn
+            - Effect: Allow
+              Action: [s3:GetObject]
+              Resource: !Sub '${Vault.Arn}/sol/*'
+            - Effect: Allow
+              Action: [ses:GetAccount]
+              Resource: '*'
+            - Effect: Allow
+              Action: [ses:GetEmailIdentity, ses:SendEmail, ses:SendRawEmail]
+              Resource: !Sub 'arn:aws:ses:us-west-2:${AWS::AccountId}:identity/founder@purposepath.media'
   Painter:
     Type: AWS::Serverless::Function
     Properties:
@@ -42,11 +120,16 @@ Resources:
           PILOT_OPEN: !If [Enabled, 'yes', 'no']
           CLOSE_AT_MS: !Ref CloseAtMs
           COUNTER: !Ref Budget
+          VAULT: !Ref Vault
+          REGISTRY: !Ref Registry
       Policies:
         - Statement:
             - Effect: Allow
-              Action: [dynamodb:PutItem, dynamodb:UpdateItem]
-              Resource: !GetAtt Budget.Arn
+              Action: [dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:GetItem]
+              Resource: [!GetAtt Budget.Arn, !GetAtt Registry.Arn]
+            - Effect: Allow
+              Action: [s3:PutObject]
+              Resource: !Sub '${Vault.Arn}/sol/*'
             - Effect: Allow
               Action: bedrock:InvokeModel
               Resource:

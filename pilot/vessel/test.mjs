@@ -15,7 +15,7 @@ export async function checkPilot({run,LIMIT,ORIGIN,reservation}){
   const put=transaction[0].Put,update=transaction[1].Update;
   assert(put.ConditionExpression==="attribute_not_exists(id)"&&put.Item.id.S===id,"missing idempotency");
   assert(update.ConditionExpression==="attribute_not_exists(attempts) OR attempts < :cap" &&
-    update.ExpressionAttributeValues[":cap"].N==="25" && update.UpdateExpression==="ADD attempts :one" &&
+    update.ExpressionAttributeValues[":cap"].N==="1000" && update.UpdateExpression==="ADD attempts :one" &&
     update.ExpressionAttributeValues[":one"].N==="1","counter guard");
   if(db.has(id)||db.size>=LIMIT)return false;
   db.add(id);return true
@@ -41,12 +41,20 @@ export async function checkPilot({run,LIMIT,ORIGIN,reservation}){
  await attempt(event(4),422,{design:async()=>({})});
  await attempt(event(0),422,{reserve:async()=>true,design:async()=>({species:"otter",emblem:"wave"})});
  await attempt(event(5),503,{reserve:async()=>{throw Error("counter unavailable")}});
- assert(counts.paint===3,"unexpected retry");
- const results=await Promise.all(Array.from({length:50},(_,i)=>run(event(5+i),service)));
- assert(LIMIT===25&&db.size===25&&counts.paint===24,"exceeded cap");
- assert(results.filter(r=>r.statusCode===200).length===21,"unexpected pass count");
+ let phases=[];
+ const withSave={reserve:async()=>true,stage:async(id,n)=>phases.push(n),archive:async(data,p,png)=>{
+  assert(png==="test"&&p===plan&&data.answers.keep===answers.keep,"saved profile mismatch");
+  return {claim:"opaque"};
+ }};
+ const saved=await run(event(85,{consent:"vessel-save-v2"}),{...service,...withSave});
+ assert(saved.statusCode===200&&JSON.parse(saved.body).claim==="opaque"&&phases.join()==="2,3,4","storage and progress");
+ await attempt(event(86,{consent:"vessel-save-v2"}),503,{...withSave,archive:async()=>{throw Error("storage error")}});
+ assert(counts.paint===5,"unexpected retry");
+ const results=await Promise.all(Array.from({length:1025},(_,i)=>run(event(5+i),service)));
+ assert(LIMIT===1000&&db.size===1000&&counts.paint===1001,"exceeded cap");
+ assert(results.filter(r=>r.statusCode===200).length===996,"unexpected pass count");
  assert(results.filter(r=>r.statusCode===429).length===29,"unexpected throttle count");
- return "Consent, privacy, expiration, rejection, deduplication, no retries and 25-slot simulation passed";
+ return "Consent, privacy, expiration, rejection, deduplication, no retries and 1000-slot simulation passed";
 }
 
 console.log(await checkPilot(engine));
@@ -57,7 +65,7 @@ if (process.argv.includes("--site")) {
  const demo=readFileSync(new URL("../../public/demos/vessel-first-light.html",import.meta.url),"utf8");
  if (/sol\.webp|chatgpt\.com|local sketch|outsideStudio|function illustrate\(/i.test(demo)) throw Error("The demo must never substitute an example portrait or external generator");
  const url=demo.match(/const pilotURL='([^']*)', pilotDeadline=(\d+)/);
- if (!url || (url[1] && (!/^https:\/\/[a-z0-9]+\.lambda-url\.us-west-2\.on\.aws\/portrait$/.test(url[1]) || !Number(url[2]) || !demo.includes('connect-src https://formspree.io/f/xgolrloo '+url[1]+'"')))) throw Error("Incorrect pilot URL or CSP");
+ if (!url || (url[1] && (!/^https:\/\/[a-z0-9]+\.lambda-url\.us-west-2\.on\.aws\/portrait$/.test(url[1]) || !Number(url[2]) || !demo.includes('connect-src '+[url[1],url[1].replace('/portrait','/progress'),url[1].replace('/portrait','/join')].join(' ')+'"')))) throw Error("Incorrect pilot URL or CSP");
  if (!url[1] && url[2]!=="0") throw Error("Unconfigured pilot must be closed");
  console.log("No sample portrait or alternate generator. Pilot configuration is consistent.");
 }
